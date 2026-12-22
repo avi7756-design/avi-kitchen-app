@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#faf3e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="המטבח של אבי">
+<link rel="icon" href="data:,">
+<title>המטבח של אבי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf3e7;--surface:#fffdf8;--surface2:#f3e8d5;--text:#2b2118;--dim:#6b5a48;--border:#e0d0b8;--accent:#bc4308;--accent-dark:#9a3606;--green:#2e7d32;--red:#b3261e;--radius:18px}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;font-family:"Assistant",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+h1,h2,h3{font-family:"Rubik","Assistant",sans-serif;line-height:1.2;margin:0}
+button,input,select,textarea{font:inherit}
+button{min-height:52px;border:0;border-radius:14px;padding:10px 18px;background:var(--surface2);color:var(--text);font-weight:700;cursor:pointer}
+button:active{transform:scale(.98)}
+button.primary{background:var(--accent);color:#fff}
+button.primary:hover{background:var(--accent-dark)}
+button.ghost{background:transparent;border:2px solid var(--border)}
+button.small{min-height:44px;padding:6px 14px;font-size:.92rem}
+input,select,textarea{min-height:52px;border:2px solid var(--border);border-radius:14px;padding:10px 14px;background:#fff;color:var(--text);width:100%}
+textarea{min-height:64px;resize:vertical}
+a{color:var(--accent);font-weight:700}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px 8px}
+.hero h1{font-size:2rem;margin:6px 0 4px}
+.hero p{margin:0 0 14px;color:var(--dim);font-size:1.05rem}
+.chat{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:16px}
+.messages{display:flex;flex-direction:column;gap:12px;max-height:52vh;overflow-y:auto;padding-inline-end:2px}
+.msg{max-width:92%;padding:12px 16px;border-radius:18px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-start;background:var(--accent);color:#fff;border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-end;background:var(--surface2);border-bottom-left-radius:6px}
+.msg .rec{margin-top:10px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px;white-space:normal}
+.rec img{width:100%;height:170px;object-fit:cover;border-radius:12px;display:block}
+.rec h3{font-size:1.35rem;margin:10px 0 4px}
+.meta{color:var(--dim);font-size:.95rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 1 auto}
+.grow{flex:1 1 auto;min-width:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{min-height:48px;border-radius:999px;background:var(--surface);border:2px solid var(--border);padding:8px 18px}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.askbar{display:flex;gap:8px;margin-top:14px;align-items:stretch}
+.askbar textarea{flex:1}
+.askbar button{flex:0 0 auto}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.shortcuts button{min-height:64px;font-size:1.08rem;background:var(--surface);border:1px solid var(--border)}
+.shortcuts button b{display:block;font-size:1.12rem}
+.shortcuts button span{font-weight:400;color:var(--dim);font-size:.9rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}.hero h1{font-size:2.4rem}}
+.recipe-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;text-align:right;padding:0;width:100%}
+.recipe-card img{width:100%;height:150px;object-fit:cover;display:block}
+.recipe-card .pad{padding:12px 16px 16px}
+.recipe-card h3{font-size:1.25rem;margin-bottom:4px}
+.badge{display:inline-block;background:var(--surface2);border-radius:999px;padding:2px 12px;font-size:.88rem;font-weight:700;margin-inline-end:6px}
+.badge.have{background:#e3f0e3;color:var(--green)}
+.badge.out{background:#fbe7e5;color:var(--red)}
+.badge.miss{background:#fdf0d8;color:#8a5a00}
+nav.bottom{position:fixed;inset-inline:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:50;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+nav.bottom button{flex:1;background:transparent;border-radius:0;min-height:68px;font-size:1.05rem;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.bottom button .ic{font-size:1.35rem;line-height:1}
+nav.bottom button.on{color:var(--accent)}
+ul.clean{list-style:none;margin:10px 0;padding:0}
+ul.clean li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+ul.clean li:last-child{border-bottom:0}
+li .grow{min-width:0}
+.done{text-decoration:line-through;color:var(--dim)}
+.stepbox{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:20px;margin:14px 0}
+.stepbox .steptext{font-size:1.45rem;line-height:1.55;font-weight:600}
+.progress{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.timer{font-size:2.6rem;font-family:"Rubik",sans-serif;font-weight:800;text-align:center;direction:ltr}
+details{margin:12px 0}
+summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer;font-size:1.1rem}
+.note{background:#fdf0d8;border:1px solid #ecd9ac;border-radius:14px;padding:12px 16px;line-height:1.5}
+.small-text{font-size:.92rem;color:var(--dim);line-height:1.5}
+.hidden{display:none!important}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.seg button{border:2px solid var(--border);background:var(--surface)}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.detail-img{width:100%;height:240px;object-fit:cover;border-radius:20px;display:block}
+.qty{font-weight:800;color:var(--accent-dark)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<nav class="bottom" id="bottomnav" aria-label="ניווט ראשי">
+<button data-view="home"><span class="ic">⌂</span>בית</button>
+<button data-view="recipes"><span class="ic">▦</span>מתכונים</button>
+<button data-view="mine"><span class="ic">♥</span>המטבח שלי</button>
+</nav>
+<script>
+"use strict";
+var SEED = {"cookSession":{"heat":0,"recipeId":1,"servings":2,"stepIndex":0},"equipment":[{"isCustom":false,"key":"ninja","kind":"גריל וצלייה","kosherUse":"unknown","name":"נינג'ה AG653IS"},{"isCustom":false,"key":"gas","kind":"סיר ומחבת","kosherUse":"unknown","name":"כיריים גז"},{"isCustom":false,"key":"oven","kind":"אפייה וצלייה","kosherUse":"unknown","name":"תנור"},{"isCustom":false,"key":"stick-blender","kind":"טחינה וריסוק","kosherUse":"unknown","name":"בלנדר עמוד"}],"favorites":[],"feedback":[],"inventory":[{"id":1,"inStock":true,"location":"spices","name":"כורכום","quantity":null,"unit":null},{"id":2,"inStock":true,"location":"spices","name":"פפריקה מתוקה בשמן","quantity":null,"unit":null},{"id":3,"inStock":true,"location":"spices","name":"פלפל שחור","quantity":null,"unit":null},{"id":4,"inStock":true,"location":"spices","name":"צ'יקן גריל","quantity":null,"unit":null},{"id":5,"inStock":true,"location":"spices","name":"כמון","quantity":null,"unit":null},{"id":6,"inStock":true,"location":"spices","name":"צ'ילי מקסיקני גרוס","quantity":null,"unit":null},{"id":7,"inStock":true,"location":"spices","name":"תבלין עוף","quantity":null,"unit":null},{"id":8,"inStock":true,"location":"spices","name":"תיבול לסטייק","quantity":null,"unit":null},{"id":9,"inStock":true,"location":"spices","name":"תערובת חזה עוף בגריל","quantity":null,"unit":null},{"id":10,"inStock":true,"location":"spices","name":"תיבול דג","quantity":null,"unit":null},{"id":11,"inStock":true,"location":"spices","name":"מלח עם עשבי תיבול","quantity":null,"unit":null},{"id":12,"inStock":true,"location":"spices","name":"צ'יה","quantity":null,"unit":null},{"id":13,"inStock":true,"location":"fridge","name":"צ'ילי אדום טרי","quantity":null,"unit":null},{"id":14,"inStock":true,"location":"fridge","name":"רוטב טריאקי","quantity":null,"unit":null},{"id":15,"inStock":true,"location":"fridge","name":"רוטב סויה","quantity":null,"unit":null},{"id":16,"inStock":true,"location":"spices","name":"אבקת מרק עוף","quantity":null,"unit":null},{"id":17,"inStock":true,"location":"fridge","name":"שום","quantity":null,"unit":null},{"id":18,"inStock":true,"location":"spices","name":"מלח","quantity":null,"unit":null},{"id":19,"inStock":true,"location":"spices","name":"סוכר","quantity":null,"unit":null},{"id":20,"inStock":true,"location":"pantry","name":"שמן זית","quantity":null,"unit":null},{"id":21,"inStock":true,"location":"pantry","name":"שמן רגיל","quantity":null,"unit":null},{"id":22,"inStock":true,"location":"fridge","name":"לימונים","quantity":null,"unit":null},{"id":23,"inStock":true,"location":"fridge","name":"עגבניות","quantity":null,"unit":null},{"id":24,"inStock":true,"location":"fridge","name":"מלפפונים","quantity":null,"unit":null},{"id":25,"inStock":true,"location":"pantry","name":"תפוחי אדמה","quantity":null,"unit":null},{"id":26,"inStock":true,"location":"fridge","name":"ירקות","quantity":null,"unit":null},{"id":27,"inStock":true,"location":"fridge","name":"דג דניס","quantity":null,"unit":null},{"id":28,"inStock":false,"location":"fridge","name":"דניס","quantity":null,"unit":null},{"id":29,"inStock":false,"location":"fridge","name":"סטר אנריקוט","quantity":null,"unit":null}],"recipes":[{"brief":["סטייק בטמפרטורת החדר, יבש ומתובל.","גריל MAX, חימום מוקדם מלא.","כ-4 דקות לצד, או 54 מעלות במדחום.","מנוחה 5 דקות בלי כיסוי.","פריסה נגד הסיבים, מלח ולימון."],"category":"בקר","heatLevel":1,"id":1,"imageKey":"steak","ingredients":[{"amount":"2 נתחים, כ-250 גרם כל אחד","name":"סטייק אנטריקוט או סינטה","optional":false,"stock":null,"substitute":null},{"amount":"כף גדושה","name":"תיבול לסטייק","optional":false,"stock":"תיבול לסטייק","substitute":null},{"amount":"כפית","name":"פלפל שחור גרוס","optional":false,"stock":"פלפל שחור","substitute":null},{"amount":"חצי כפית, אחרי הצלייה","name":"מלח עם עשבי תיבול","optional":false,"stock":"מלח עם עשבי תיבול","substitute":null},{"amount":"כפית למריחה","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"קורט, למי שאוהב חריף","name":"צ'ילי מקסיקני גרוס","optional":true,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"חצי, לסחיטה בהגשה","name":"לימון","optional":false,"stock":"לימונים","substitute":null}],"isCustom":false,"kosherType":"meaty","learnedTip":"מה למדתי היום: מדחום במרכז הנתח מדויק יותר מזמן. 54 עד 57 מעלות למדיום רייר עד מדיום לפי הטעם, ולבטיחות מרבית 63 מעלות ומנוחה של 3 דקות.","minutes":25,"ninja":{"accessory":"פלטת גריל","note":"Smart Cook: מדחום במרכז הנתח. 54 עד 57 מעלות למדיום רייר עד מדיום, 63 מעלות ומנוחה 3 דקות לבטיחות מרבית.","program":"גריל","temp":"MAX - 260 מעלות","time":"8 עד 10 דקות כולל הפיכה"},"section":"ninja","servings":2,"sideDish":"תפוחי אדמה פיקנטיים מהנינג'ה, או פתיתים פיקנטיים בעגבניות. שניהם בלי שמנת ובלי מיונז.","slug":"steak","sourceName":null,"sourceUrl":null,"steps":["מוציאים את הסטייק מהמקרר 30 דקות לפני, מייבשים בנייר סופג.","מורחים שמן זית דק ומתבלים בתיבול לסטייק ובפלפל שחור משני הצדדים.","מחממים את הנינג'ה בתוכנית גריל על MAX עד שהמכשיר מודיע שמוכן.","צולים לפי עובי: כ-4 דקות לצד למידת מדיום רייר בנתח של 2.5 ס\"מ. עם מדחום Smart Cook מכוונים ל-54 מעלות פנימי.","מניחים למנוחה 5 דקות על קרש, בלי לכסות בנייר כסף.","פורסים נגד כיוון הסיבים, מפזרים מלח עם עשבי תיבול וסוחטים לימון."],"tasteReason":"גריל חזק, פיקנטי קלות, בלי רטבים מיותרים. בדיוק הטעם שלך.","tasteStars":5,"tips":["יבש זה הסוד: נתח רטוב מתבשל באדים ולא נצלה. נייר סופג לפני התיבול.","לא לוחצים על הסטייק בזמן הצלייה, זה מוציא את המיצים.","מלח עם עשבי תיבול רק בסוף, כדי שלא ישרוף על הגריל החזק.","רוצה חריפות? קורט צ'ילי מקסיקני על הפרוסות בהגשה, לא לפני."],"title":"סטייק בגריל","twists":[{"adaptation":"בנינג'ה: צלייה ב-120 מעלות עד 5 מעלות מתחת ליעד במדחום, ואז גריל MAX 260 מעלות דקה מכל צד. בלי שום תוספת חלבית, רק שמן זית ותיבול לסטייק מהמאגר.","chef":"קנג'י לופז-אלט","id":"steak-reverse-sear","qtyAmount":0.5,"qtyItem":"מלח גס, למליחה מוקדמת","qtyUnit":"כפית","reason":"המלח המוקדם מייבש את המשטח והצריבה הסופית נותנת קרום בלי לייבש את המרכז.","stockAlt":"אין מלח גס? מלח רגיל מהמאגר, חצי מהכמות.","technique":"צלייה הפוכה: קודם חום נמוך עד קרוב למידה הרצויה, ורק בסוף צריבה קצרה וחזקה. ככה הבשר ורוד מקצה לקצה בלי רצועה אפורה, והמשטח היבש נצרב מהר.","timing":"למלוח 40 דקות עד לילה לפני, לצרוב רק בסוף.","url":"https://www.thekitchn.com/reverse-sear-steak-22902883"},{"adaptation":"לנוח 5 דקות, לפרוס דק נגד הסיבים ולפזר מעל גרידת לימון וצ'ילי מקסיקני גרוס מהמאגר.","chef":null,"id":"steak-rest-slice","qtyAmount":0.25,"qtyItem":"גרידה","qtyUnit":"לימון","reason":"הגרידה נותנת ריח לימון בלי חומצה שמבשלת את הבשר.","stockAlt":"אין לימון טרי? כמה טיפות מיץ לימון מהמאגר.","technique":"מנוחה על קרש חם ופריסה נגד כיוון הסיבים, בזווית, אחרי המנוחה ולא לפניה.","timing":"מיד אחרי הפריסה, לפני ההגשה.","url":null}],"upgrade":[{"name":"פפריקה מעושנת","note":"חצי כפית בתיבול נותנת טעם מעושן של גריל פחמים. עד אז, תיבול לסטייק עושה את העבודה."}],"videoTitle":null,"videoUrl":null},{"brief":["מרינדה: סויה, טריאקי, לימון, צ'ילי.","השריה 20 דקות לפחות.","גריל HI, ניעור עודפים.","6 עד 7 דקות לצד עד קרמל.","פריסה, לימון וצ'ילי טרי מעל."],"category":"עוף","heatLevel":2,"id":2,"imageKey":"pargiyot","ingredients":[{"amount":"600 גרם","name":"פרגיות (ירך עוף ללא עצם)","optional":false,"stock":null,"substitute":null},{"amount":"3 כפות","name":"רוטב סויה","optional":false,"stock":"רוטב סויה","substitute":null},{"amount":"2 כפות","name":"רוטב טריאקי","optional":false,"stock":"רוטב טריאקי","substitute":null},{"amount":"מיץ מלימון שלם","name":"לימון","optional":false,"stock":"לימונים","substitute":"תחליף מהמאגר לליים: לימון וסויה נותנים חמוץ ומלוח"},{"amount":"1 עד 2, פרוס דק","name":"צ'ילי אדום טרי","optional":false,"stock":"צ'ילי אדום טרי","substitute":null},{"amount":"כפית","name":"סוכר","optional":false,"stock":"סוכר","substitute":null},{"amount":"כף","name":"שמן רגיל","optional":false,"stock":"שמן רגיל","substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null},{"amount":"כפית","name":"צ'יקן גריל","optional":false,"stock":"צ'יקן גריל","substitute":null}],"isCustom":false,"kosherType":"meaty","learnedTip":"מה למדתי היום: ניעור עודפי מרינדה לפני הגריל נותן קרמל במקום אדים. העוף מוכן ב-74 מעלות פנימי.","minutes":35,"ninja":{"accessory":"פלטת גריל","note":"Smart Cook: יעד 74 מעלות פנימי לעוף.","program":"גריל","temp":"HI - 250 מעלות","time":"12 עד 14 דקות כולל הפיכה"},"section":"ninja","servings":3,"sideDish":"אורז מתובל או אורז מוקפץ, שסופגים את המרינדה. בלי שמנת ובלי מיונז.","slug":"pargiyot","sourceName":null,"sourceUrl":null,"steps":["מערבבים סויה, טריאקי, מיץ לימון, סוכר, שמן, צ'יקן גריל, צ'ילי ושום אם רוצים.","משרים את הפרגיות במרינדה 20 דקות לפחות, עדיף שעה.","מחממים גריל על HI. מנערים עודפי מרינדה מהפרגיות.","צולים 6 עד 7 דקות לצד, עד שהקצוות מתקרמלות והעוף מוכן לגמרי.","מנוחה 3 דקות, פריסה לרצועות, סחיטת לימון נוספת וצ'ילי טרי מעל."],"tasteReason":"תאילנדי חריף קצת, לימון וצ'ילי טרי. עם תחליף כשר מהמאגר.","tasteStars":5,"tips":["הסוכר והטריאקי מתקרמלים מהר: אם משחיר מדי, מורידים ל-MED בדקות האחרונות.","אין ליים במאגר: לימון וסויה הם התחליף הכשר, וזה עובד.","חריפות שולטים בה עם הצ'ילי הטרי: אחד לחום עדין, שניים לפיקנטי אמיתי.","שומרים כף מרינדה נקייה בצד ומברישים בסוף לברק."],"title":"פרגיות תאילנדיות","twists":[{"adaptation":"לאבי: משחה מפלפל שחור וצ'ילי טרי, סויה, טריאקי, סוכר ולימון מהמאגר, בלי שום רוטב מוכן אחר. שום רק מעט וכאופציה. בנינג'ה גריל MED 230 מעלות עם הפיכות, מדחום 74 מעלות.","chef":"פיילין צ'ונגצ'יטננט","id":"pargiyot-paste-marinade","qtyAmount":1,"qtyItem":"רוטב סויה במשרה","qtyUnit":"כף","reason":"משחה חלקה נצמדת לעוף ולא נשרפת בחתיכות, והסוכר נותן השחמה אם לא מגזימים בחום.","stockAlt":"אין טריאקי? סויה עם כפית סוכר מהמאגר.","technique":"בגאי יאנג התאילנדי כותשים את התבלינים היבשים קודם, ואז את העשבים והשום למשחה חלקה בלי חתיכות, ומשרים את העוף לפחות שעתיים. הסוכר במשרה נשרף מהר, אז צולים בחום מתון והופכים לעיתים קרובות.","timing":"להשרות שעתיים עד לילה, להפוך באמצע.","url":"https://hot-thai-kitchen.com/ultimate-bbq-chicken/"},{"adaptation":"למלוח את הפרגיות במלח ותבלין עוף מהמאגר בבוקר, לשמור במקרר בלי כיסוי, ולצלות בערב בנינג'ה.","chef":"סמין נוסראט","id":"pargiyot-salt-ahead","qtyAmount":0.5,"qtyItem":"מלח","qtyUnit":"כפית","reason":"מליחה מוקדמת היא ההבדל בין עוף עסיסי ליבש, בלי שום תוספת.","stockAlt":"אין זמן? גם 30 דקות מליחה עוזרות.","technique":"למלוח עוף מראש, שעה עד יום לפני הבישול. המלח חודר פנימה, משנה את חלבוני הבשר והעוף נשאר עסיסי ומתובל מבפנים, לא רק על המשטח.","timing":"שעה עד 24 שעות לפני הצלייה.","url":"https://www.mashed.com/221049/this-trick-for-seasoning-chicken-will-change-everything/"}],"upgrade":[{"name":"ליים","note":"חמיצות חדה יותר מלימון, בדיוק לתאילנדי. עד אז לימון מהמאגר."},{"name":"ג'ינג'ר טרי","note":"כפית מגוררת במרינדה מוסיפה חום תאילנדי. עד אז מעט צ'ילי נוסף."}],"videoTitle":null,"videoUrl":null},{"brief":["סלמון יבש, תיבול דג וצ'ילי.","גריל MED מחומם.","עור למטה 7 עד 9 דקות, בלי לגעת.","הפיכה לדקה אחת.","לימון סחוט בהגשה."],"category":"דג","heatLevel":2,"id":3,"imageKey":"salmon","ingredients":[{"amount":"2 נתחים, כ-180 גרם כל אחד","name":"פילה סלמון עם עור","optional":false,"stock":null,"substitute":null},{"amount":"כף","name":"תיבול דג","optional":false,"stock":"תיבול דג","substitute":null},{"amount":"חצי כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"מיץ מחצי לימון ועוד פרוסות","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"כף","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"חצי כפית","name":"מלח עם עשבי תיבול","optional":false,"stock":"מלח עם עשבי תיבול","substitute":null},{"amount":"חצי שן כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"fish","learnedTip":"מה למדתי היום: עור סלמון פריך נוצר כשלא נוגעים בדג. 52 מעלות לעסיסי, 63 מעלות למוכן לגמרי ובטוח.","minutes":20,"ninja":{"accessory":"פלטת גריל","note":"Smart Cook: 52 מעלות פנימי לעסיסי, 63 מעלות למוכן לגמרי. דג בנפרד מבשר, על פלטה נקייה.","program":"גריל","temp":"MED - 230 מעלות","time":"8 עד 10 דקות"},"section":"ninja","servings":2,"sideDish":"אורז מתובל בכורכום או ספגטי חריף בשמן זית. בלי שמנת ובלי מיונז.","slug":"salmon","sourceName":null,"sourceUrl":null,"steps":["מייבשים את הסלמון, מורחים שמן זית ומתבלים בתיבול דג, צ'ילי ומלח עשבים.","מחממים גריל על MED.","מניחים עם העור למטה וצולים 7 עד 9 דקות בלי להזיז, עד שהעור פריך.","הופכים לדקה אחת בלבד לצריבה קלה מלמעלה.","סוחטים לימון בהגשה ומניחים פרוסת לימון על כל נתח."],"tasteReason":"דג צלוי, לימון וצ'ילי. שחום מבחוץ ועסיסי מבפנים, כמו שאתה אוהב.","tasteStars":5,"tips":["לא מזיזים את הדג בדקות הראשונות: העור נדבק ואז משתחרר לבד כשהוא פריך.","לימון רק בסוף: חומצה לפני צלייה מבשלת את פני הדג ומייבשת.","הצ'ילי הגרוס נותן חום בלי להרטיב את התיבול."],"title":"סלמון צ'ילי לימון","twists":[{"adaptation":"בנינג'ה מחבת או גריל HI 250 מעלות, עור למטה, צ'ילי ולימון רק אחרי ההיפוך כדי שלא יישרפו. מדחום 60 עד 63 מעלות.","chef":"יוטם אוטולנגי","id":"salmon-crisp-skin","qtyAmount":0.5,"qtyItem":"מיץ וגרידה, בסוף","qtyUnit":"לימון","reason":"העור מגן על הבשר ומתפרך, והלימון בסוף נשאר טרי ולא מר.","stockAlt":"אין לימון? חומץ מהמאגר בכמות קטנה, או רק גרידה.","technique":"סלמון עם עור: מתחילים בעור למטה במחבת חמה כ-3 דקות בלי לגעת, עד שהעור פריך, ואז הופכים ל-2 עד 4 דקות לפי המידה. רוב הבישול קורה מצד העור.","timing":"לימון וצ'ילי בשתי הדקות האחרונות.","url":"https://www.lovefood.com/recipes/76907/ottolenghi-panfried-salmon-with-pine-nut-salsa-recipe"},{"adaptation":"לייבש, למרוח שכבה דקה של שמן זית מהמאגר ותיבול דג, ולהניח עור למטה בלי להזיז.","chef":null,"id":"salmon-dry-skin","qtyAmount":0.5,"qtyItem":"שמן זית על העור","qtyUnit":"כפית","reason":"משטח יבש הוא התנאי לקרום פריך.","stockAlt":"אין תיבול דג? מלח עם עשבי תיבול מהמאגר.","technique":"לייבש את העור היטב בנייר סופג ולמלוח רק את העור רגע לפני החום. עור רטוב מתאדה ולא מתפרך.","timing":"ייבוש ומליחה ממש לפני הבישול.","url":null}],"upgrade":[{"name":"ליים","note":"חד ורענן יותר מלימון על סלמון חריף. עד אז לימון מהמאגר."},{"name":"סומק","note":"חמיצות ורודה עדינה מעל הדג בהגשה. עד אז עוד סחיטת לימון."}],"videoTitle":null,"videoUrl":null},{"brief":["פילה יבש, שמן ותיבול דג.","גריל MED, פלטה משומנת קלות.","5 עד 6 דקות צד ראשון.","הפיכה עדינה, 2 דקות.","לימון וצ'ילי, הגשה מיד."],"category":"דג","heatLevel":1,"id":4,"imageKey":"white-fish","ingredients":[{"amount":"2 נתחים","name":"פילה דג לבן (לברק, דניס או בורי)","optional":false,"stock":null,"substitute":null},{"amount":"כף","name":"תיבול דג","optional":false,"stock":"תיבול דג","substitute":null},{"amount":"כפית","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"מיץ מחצי לימון","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"כף","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"חצי כפית","name":"פלפל שחור","optional":false,"stock":"פלפל שחור","substitute":null},{"amount":"חצי, פרוס","name":"צ'ילי אדום טרי","optional":true,"stock":"צ'ילי אדום טרי","substitute":null}],"isCustom":false,"kosherType":"fish","learnedTip":"מה למדתי היום: דג לבן מזוהה בלבד, לברק, דניס או בורי, עם סנפירים וקשקשים. בדוק הכשר וזיהוי אצל המוכר.","minutes":18,"ninja":{"accessory":"פלטת גריל","note":"דג לבן דק מוכן מהר: בודקים שהבשר מתפרק בלחיצה קלה.","program":"גריל","temp":"MED - 230 מעלות","time":"7 עד 8 דקות"},"section":"ninja","servings":2,"sideDish":"פתיתים פיקנטיים בעגבניות או תפוחי אדמה פיקנטיים. בלי שמנת ובלי מיונז.","slug":"white-fish","sourceName":null,"sourceUrl":null,"steps":["מייבשים את הפילה ומורחים שמן זית.","מתבלים בתיבול דג, פפריקה ופלפל שחור.","מחממים גריל על MED ומשמנים קלות את הפלטה.","צולים 5 עד 6 דקות, הופכים בעדינות וצולים 2 דקות נוספות.","לימון סחוט וצ'ילי טרי מעל, מגישים מיד."],"tasteReason":"דג לבן צלוי עם לימון ופיקנטיות קלה. נקי ומדויק.","tasteStars":4,"tips":["פלטה חמה ומשומנת קלות מונעת הידבקות של דג עדין.","הפפריקה בשמן נותנת צבע זהוב בלי לייבש.","לא לצלות יתר: דג לבן מתייבש בדקה אחת מיותרת."],"title":"דג לבן צלוי","twists":[{"adaptation":"בנינג'ה גריל HI 250 מעלות על תבנית, עור למטה, בלי היפוך. בסוף לימון, פפריקה מתוקה בשמן וצ'ילי מהמאגר. מדחום 60 עד 63 מעלות.","chef":"ז'אק פפן","id":"white-fish-pepin","qtyAmount":1,"qtyItem":"שמן זית מתחת לדג","qtyUnit":"כפית","reason":"בישול מצד אחד בלבד שומר על דג לבן עדין שלא מתפרק.","stockAlt":"אין פפריקה בשמן? פפריקה מתוקה עם שמן זית מהמאגר.","technique":"פילה עם עור במחבת חמה מאוד וכמעט יבשה, עור למטה, מכסים ומבשלים בלי להפוך עד שהבשר מתקלף בקלות. החום מהעור מבשל בעדינות והעור יוצא פריך.","timing":"שמן ולימון רק בסוף, אחרי שהעור פריך.","url":"https://mydinnertoday.com/2011/01/21/salmon-a-la-pepin/"},{"adaptation":"מלח ותיבול דג מהמאגר, 10 דקות, ניגוב, ואז חום גבוה.","chef":null,"id":"white-fish-salt-10","qtyAmount":0.25,"qtyItem":"מלח","qtyUnit":"כפית","reason":"בשר מהודק לא מתפרק על הגריל.","stockAlt":"אין זמן? מליחה רגע לפני גם עובדת, רק לייבש היטב.","technique":"למלוח פילה דג 10 דקות לפני הבישול ולנגב. המלח מוציא מעט נוזלים ומהדק את הבשר.","timing":"10 דקות לפני, לא יותר.","url":null}],"upgrade":[{"name":"סומק","note":"חמיצות עדינה שמחמיאה לדג לבן. עד אז לימון מהמאגר."}],"videoTitle":null,"videoUrl":null},{"brief":["כנפיים יבשות ומתובלות היטב.","שכבה אחת בסלסלה.","טיגון באוויר 200 מעלות.","22 עד 25 דקות, ניעור באמצע.","לימון מעל, הגשה חמה."],"category":"עוף","heatLevel":2,"id":6,"imageKey":"wings","ingredients":[{"amount":"800 גרם","name":"כנפי עוף חצויות","optional":false,"stock":null,"substitute":null},{"amount":"כף גדושה","name":"צ'יקן גריל","optional":false,"stock":"צ'יקן גריל","substitute":null},{"amount":"כפית","name":"תבלין עוף","optional":false,"stock":"תבלין עוף","substitute":null},{"amount":"כפית","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"חצי כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"כף","name":"שמן רגיל","optional":false,"stock":"שמן רגיל","substitute":null},{"amount":"חצי, להגשה","name":"לימון","optional":false,"stock":"לימונים","substitute":null}],"isCustom":false,"kosherType":"meaty","learnedTip":"מה למדתי היום: כנפיים יבשות ושכבה אחת שוות יותר מכל תבלין. העוף מוכן ב-74 מעלות פנימי.","minutes":30,"ninja":{"accessory":"סלסלת טיגון באוויר","note":"לפריכות נוספת: 3 דקות אחרונות בתוכנית גריל HI.","program":"טיגון באוויר","temp":"200 מעלות","time":"22 עד 25 דקות"},"section":"ninja","servings":3,"sideDish":"תפוחי אדמה פיקנטיים או סלט מרוקאי חריף ולימוני. בלי מיונז ובלי חרדל.","slug":"wings","sourceName":null,"sourceUrl":null,"steps":["מייבשים את הכנפיים היטב בנייר סופג.","מערבבים עם שמן וכל התבלינים עד ציפוי אחיד.","מסדרים בסלסלה בשכבה אחת, בלי צפיפות.","טיגון באוויר 200 מעלות, 22 עד 25 דקות, מנערים באמצע.","סוחטים לימון מעל ומגישים חם."],"tasteReason":"פריך, פיקנטי, בלי טיגון בשמן. בדיוק לגריל-אייר פרייר שלך.","tasteStars":5,"tips":["הייבוש הוא חצי מהפריכות. כנף רטובה לא מתפרכת.","צפיפות בסלסלה הורגת את זרימת האוויר: עובדים בשני סבבים אם צריך.","הלימון בסוף חותך את השומן ומרים את החריפות."],"title":"כנפיים בטיגון באוויר","twists":[{"adaptation":"לאבי: אבקת אפייה כשרה מהחנות, לבדוק הכשר על האריזה, עם צ'יקן גריל וצ'ילי מקסיקני מהמאגר. נינג'ה טיגון באוויר 200 מעלות, מדחום 74 מעלות.","chef":"קנג'י לופז-אלט","id":"wings-baking-powder","qtyAmount":0.5,"qtyItem":"אבקת אפייה","qtyUnit":"כפית","reason":"הייבוש והאבקה נותנים פריכות של טיגון בלי שמן עמוק.","stockAlt":"אין אבקת אפייה? ייבוש לילה עם מלח בלבד, עדיין פריך יותר.","technique":"כנפיים פריכות בלי טיגון: מצפים במלח ואבקת אפייה ומייבשים במקרר בלי כיסוי 8 עד 24 שעות. האבקה מעלה את ה-pH של העור, מאיצה השחמה ויוצרת בועות קטנות שמתקשות לקרום פריך.","timing":"ציפוי וייבוש לילה לפני, או לפחות 4 שעות.","url":"https://frienji.kenjilopezalt.com/posts/food-lab-recipe-121709152"},{"adaptation":"טריאקי וצ'ילי מהמאגר רק ב-3 הדקות האחרונות בנינג'ה, שכבה דקה.","chef":null,"id":"wings-glaze-end","qtyAmount":1,"qtyItem":"רוטב טריאקי, בסוף","qtyUnit":"כף","reason":"זיגוג בסוף נדבק לקרום הפריך ולא שורף אותו.","stockAlt":"אין טריאקי? סויה עם סוכר ולימון מהמאגר.","technique":"רוטב מתוק רק בדקות האחרונות. סוכר על עור רטוב מההתחלה נשרף לפני שהעור מתפרך.","timing":"3 דקות אחרונות בלבד.","url":null}],"upgrade":[{"name":"פפריקה מעושנת","note":"טעם גריל מעושן בלי עשן. עד אז פפריקה מתוקה בשמן מהמאגר."}],"videoTitle":null,"videoUrl":null},{"brief":["בשר מתובל, ערבוב קצר.","קציצות וקירור 10 דקות.","צלייה 200 מעלות, 12 עד 14 דקות.","רוטב עגבניות פיקנטי בצד.","איחוד 5 דקות והגשה."],"category":"בקר","heatLevel":2,"id":7,"imageKey":"meatballs","ingredients":[{"amount":"600 גרם","name":"בשר בקר טחון","optional":false,"stock":null,"substitute":null},{"amount":"כף","name":"תיבול לסטייק","optional":false,"stock":"תיבול לסטייק","substitute":null},{"amount":"כפית","name":"כמון","optional":false,"stock":"כמון","substitute":null},{"amount":"כפית","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"חצי כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"400 גרם","name":"עגבניות מרוסקות או טריות קצוצות","optional":false,"stock":"עגבניות","substitute":null},{"amount":"2 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"כפית","name":"מלח","optional":false,"stock":"מלח","substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"meaty","learnedTip":"מה למדתי היום: ערבוב קצר וקירור של 10 דקות שומרים קציצה עסיסית שלא מתפרקת.","minutes":35,"ninja":{"accessory":"תבנית צלייה או סלסלה","note":"Smart Cook לא נחוץ: בודקים שקציצה אחת מוכנה במרכז.","program":"צלייה","temp":"200 מעלות","time":"12 עד 14 דקות"},"section":"ninja","servings":4,"sideDish":"מקרוני או פתיתים פיקנטיים בעגבניות, שסופגים את הרוטב. בלי שמנת ובלי מיונז.","slug":"meatballs","sourceName":null,"sourceUrl":null,"steps":["מערבבים בשר עם תיבול לסטייק, כמון, פפריקה, צ'ילי ומלח. לא ללוש יותר מדי.","יוצרים קציצות בגודל כדור פינג פונג ומקררים 10 דקות.","צלייה בנינג'ה 200 מעלות, 12 עד 14 דקות, עד השחמה.","בינתיים מבשלים עגבניות עם שמן זית, מלח ומעט צ'ילי 10 דקות לרוטב סמיך.","מעבירים קציצות לרוטב ל-5 דקות אחרונות ומגישים."],"tasteReason":"בקר צלוי ופיקנטי עם רוטב עגבניות מהיר. בלי בצל מוקרם ובלי שמנת.","tasteStars":4,"tips":["ערבוב יתר הופך קציצות לגומי. מערבבים רק עד איחוד.","קירור קצר עוזר לקציצות לשמור צורה בצלייה.","הרוטב פיקנטי ולימוני קלות, בלי שמנת ובלי בצל מוקרם."],"title":"קציצות בקר צלויות","twists":[{"adaptation":"לאבי: לחם במים בלבד, בלי שום תוספת חלבית, עם פפריקה, כמון וצ'ילי מהמאגר. שום רק מעט וכאופציה. נינג'ה גריל MED 230 מעלות, מדחום 71 מעלות.","chef":"סוזי קרדשה","id":"meatballs-panade","qtyAmount":0.5,"qtyItem":"מושרית במים וסחוטה","qtyUnit":"פרוסת לחם","reason":"הלחם הרטוב מחזיק מיצים בתוך הקציצה במקום שייצאו החוצה.","stockAlt":"אין לחם? פירורי לחם כשרים מהחנות, לבדוק הכשר, עם מעט מים.","technique":"פרוסת לחם קלויה מושרית במים וסחוטה, מעורבבת בבשר עם בצל מגורר. הלחם הרטוב שומר על הקציצות עסיסיות, וקירור של 30 דקות לפני הצלייה מונע התפרקות.","timing":"קירור הקציצות 30 דקות לפני הצלייה.","url":"https://www.themediterraneandish.com/best-moroccan-meatballs/"},{"adaptation":"לערבב רק עד איחוד, לגלגל בידיים רטובות לגודל אחיד.","chef":null,"id":"meatballs-wet-hands","qtyAmount":1,"qtyItem":"מים קרים בתערובת","qtyUnit":"כף","reason":"תערובת רופפת נותנת קציצה רכה.","stockAlt":"אין זמן לקירור? 10 דקות במקפיא עושות את העבודה.","technique":"ידיים רטובות וערבוב קצר בלבד. ערבוב יתר מהדק את הבשר והופך קציצה לקפיצית.","timing":"ערבוב של פחות מדקה.","url":null}],"upgrade":[{"name":"פפריקה מעושנת","note":"עומק מעושן לרוטב העגבניות. עד אז פפריקה מתוקה בשמן."},{"name":"זעתר","note":"קורט מעל בהגשה נותן ניחוח ים תיכוני. עד אז מלח עם עשבי תיבול."}],"videoTitle":null,"videoUrl":null},{"brief":["חתיכות גדולות ושוות.","שמן זית, מלח עשבים, צ'ילי.","גריל HI, שכבה אחת.","10 עד 12 דקות, הפיכה אחת.","לימון מעל והגשה."],"category":"תוספת","heatLevel":1,"id":8,"imageKey":"grilled-veg","ingredients":[{"amount":"3, חתוכים לרבעים","name":"פלפלים אדומים וצהובים","optional":false,"stock":"ירקות","substitute":null},{"amount":"250 גרם","name":"פטריות שלמות","optional":false,"stock":"ירקות","substitute":null},{"amount":"1, חתוך לפלחים","name":"בצל סגול","optional":false,"stock":"ירקות","substitute":null},{"amount":"חופן","name":"עגבניות שרי","optional":false,"stock":"עגבניות","substitute":null},{"amount":"2 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"כפית","name":"מלח עם עשבי תיבול","optional":false,"stock":"מלח עם עשבי תיבול","substitute":null},{"amount":"חצי כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"חצי, לסחיטה","name":"לימון","optional":false,"stock":"לימונים","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: חתיכות גדולות ושוות נחרכות בקצוות ונשארות עסיסיות באמצע.","minutes":20,"ninja":{"accessory":"פלטת גריל","note":"חתיכות גדולות לא נופלות ולא מתייבשות.","program":"גריל","temp":"HI - 250 מעלות","time":"10 עד 12 דקות"},"section":"ninja","servings":3,"sideDish":null,"slug":"grilled-veg","sourceName":null,"sourceUrl":null,"steps":["חותכים ירקות לחתיכות גדולות ושוות.","מערבבים עם שמן זית, מלח עשבים וצ'ילי.","גריל HI, שכבה אחת.","צולים 10 עד 12 דקות, הופכים פעם אחת, עד חריכה קלה בקצוות.","לימון סחוט מעל ומגישים חם."],"tasteReason":"פלפלים, פטריות ובצל סגול על גריל חזק, עם לימון וצ'ילי. בלי קישואים.","tasteStars":4,"tips":["בלי קישואים ובלי חצילים מבושלים, לפי הרשימה הקבועה שלך.","חריכה קלה בקצוות היא הטעם: לא לפחד מצבע כהה.","מלח עשבים לפני, לימון אחרי. הסדר חשוב."],"title":"ירקות בגריל","twists":[{"adaptation":"לאבי: פלפלים, בצל ועגבניות בנינג'ה גריל HI 250 מעלות בשכבה אחת, ואז שמן זית, לימון, צ'ילי ומלח עם עשבי תיבול מהמאגר כשהם חמים. בלי הירקות מרשימת לא להכניס.","chef":"ג'יימי אוליבר","id":"veg-char-dress-hot","qtyAmount":1,"qtyItem":"שמן זית, מיד אחרי הגריל","qtyUnit":"כף","reason":"ירק חם סופג תיבול כמו ספוג, ירק קר רק מתלכלך ממנו.","stockAlt":"אין לימון? חומץ מהמאגר, כפית.","technique":"ירקות בגריל בלי בישול מקדים: חריכה אמיתית בחום גבוה, בשכבה אחת בלי ערימה כדי שלא יתאדו, ותיבול מיד כשהם חמים כדי שיספגו את הרוטב. פלפלים שלמים נחרכים, נכנסים לקערה מכוסה, ומתקלפים בלי מים כדי לא לשטוף את הטעם.","timing":"תיבול תוך דקה מהיציאה מהגריל.","url":"https://WWW.JAMIEOLIVER.COM/recipes/vegetables/chargrilled-marinated-vegetables/"},{"adaptation":"שמן דק לפני, מלח וצ'ילי מהמאגר אחרי.","chef":null,"id":"veg-salt-after","qtyAmount":0.25,"qtyItem":"מלח, אחרי הגריל","qtyUnit":"כפית","reason":"משטח יבש נחרך, משטח רטוב מתבשל באדים.","stockAlt":"אין מלח עם עשבי תיבול? מלח רגיל ופלפל שחור מהמאגר.","technique":"מלח על ירקות רק אחרי החריכה. מלח מוקדם מוציא מים והירק מתאדה במקום להיחרך.","timing":"מיד אחרי החריכה, עם השמן והלימון.","url":null}],"upgrade":[{"name":"זעתר","note":"מפזרים מעל בהגשה עם שמן זית. עד אז מלח עם עשבי תיבול."},{"name":"סומק","note":"חמיצות ורודה על ירקות חמים. עד אז לימון מהמאגר."}],"videoTitle":null,"videoUrl":null},{"brief":["פלחים שווים, ייבוש טוב.","שמן, פפריקה, צ'ילי, כורכום.","טיגון באוויר 200 מעלות.","25 עד 30 דקות, ניעור פעמיים.","מלח עשבים והגשה חמה."],"category":"תוספת","heatLevel":2,"id":9,"imageKey":"potatoes","ingredients":[{"amount":"800 גרם, פלחים עם קליפה","name":"תפוחי אדמה","optional":false,"stock":"תפוחי אדמה","substitute":null},{"amount":"כף","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"חצי כפית","name":"כורכום","optional":false,"stock":"כורכום","substitute":null},{"amount":"כפית","name":"מלח עם עשבי תיבול","optional":false,"stock":"מלח עם עשבי תיבול","substitute":null},{"amount":"2 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: שטיפה מורידה עמילן, אבל הייבוש אחריה הוא מה שנותן פריכות.","minutes":35,"ninja":{"accessory":"סלסלת טיגון באוויר","note":"שכבה אחת לפריכות: בשני סבבים אם הסלסלה מלאה.","program":"טיגון באוויר","temp":"200 מעלות","time":"25 עד 30 דקות"},"section":"ninja","servings":4,"sideDish":null,"slug":"potatoes","sourceName":null,"sourceUrl":null,"steps":["חותכים לפלחים שווים, שוטפים ומייבשים היטב.","מערבבים עם שמן וכל התבלינים.","טיגון באוויר 200 מעלות, 25 עד 30 דקות, מנערים פעמיים.","בודקים רכות במזלג ופריכות בקצוות.","מלח עשבים נוסף בהגשה אם צריך."],"tasteReason":"פריך בחוץ, רך בפנים, פפריקה וצ'ילי. התוספת הקבועה לגריל.","tasteStars":5,"tips":["שטיפה מורידה עמילן ונותנת פריכות, אבל הייבוש אחריה חובה.","הכורכום נותן צבע זהוב, הפפריקה והצ'ילי את החום.","לא מעמיסים: אוויר חם צריך לעבור בין הפלחים."],"title":"תפוחי אדמה פיקנטיים","twists":[{"adaptation":"עיבוד לאבי בנינג'ה: חתיכות גדולות, בישול מקדים 10 דקות, חספוס עם שמן זית, פפריקה מתוקה בשמן וצ'ילי מהמאגר, טיגון באוויר או צלייה 200 מעלות בלי לגעת 15 דקות ראשונות, וגרידת לימון בסוף.","chef":"קנג'י לופז-אלט","id":"potatoes-kenji-rough","qtyAmount":1,"qtyItem":"שמן זית לחספוס","qtyUnit":"כף","reason":"שכבת העמילן המחוספסת היא כל הפריכות, והלימון בסוף חותך את השומן.","stockAlt":"אין אבקת סודה? בישול מקדים וחספוס חזק יותר עדיין עובדים.","technique":"בישול מקדים במים רותחים מומלחים עם מעט אבקת סודה לשתייה, עד שסכין נכנסת בקלות, ואז חספוס חזק בקערה עם השומן. החספוס יוצר שכבת עמילן דקה שנצמדת לחתיכות ומתפרכת לצלייה פריכה במיוחד, עם מרכז קרמי.","timing":"גרידת לימון רק בהגשה, לא בצלייה.","url":"https://www.seriouseats.com/the-best-roast-potatoes-ever-recipe"},{"adaptation":"לחמם פפריקה וצ'ילי מהמאגר בשמן זית דקה, לצלות בשמן, ולפזר עוד צ'ילי טרי בסוף. שום רק מעט וכאופציה.","chef":"קנג'י לופז-אלט","id":"potatoes-infused-oil","qtyAmount":0.5,"qtyItem":"פפריקה מתוקה בשמן","qtyUnit":"כפית","reason":"תבלין שרוף מר, תבלין מחומם בעדינות נותן עומק.","stockAlt":"אין פפריקה בשמן? פפריקה מתוקה עם שמן זית מהמאגר.","technique":"מחממים את התבלינים בשמן, מסננים, צולים בשמן המתובל ומחזירים את התבלינים בסוף. ככה הטעם נכנס פנימה בלי שהתבלינים נשרפים בחום הארוך.","timing":"חימום תבלינים בשמן לפני הצלייה, תוספת טרייה בסוף.","url":"https://www.seriouseats.com/the-best-roast-potatoes-ever-recipe"}],"upgrade":[{"name":"פפריקה מעושנת","note":"מחליפה חצי מהפפריקה המתוקה לטעם מדורה. עד אז פפריקה בשמן."},{"name":"זעתר","note":"מעל בהגשה עם לימון. עד אז מלח עם עשבי תיבול."}],"videoTitle":null,"videoUrl":null},{"brief":["אורז שטוף מטוגן דקה בשמן.","כורכום, כמון, צ'ילי, אבקת מרק.","מים רותחים ומלח, רתיחה.","אש קטנה מכוסה, 18 דקות.","מנוחה 10 דקות, הפרדה במזלג."],"category":"אורז","heatLevel":1,"id":10,"imageKey":"spiced-rice","ingredients":[{"amount":"2 כוסות, שטוף","name":"אורז בסמטי או פרסי","optional":false,"stock":null,"substitute":null},{"amount":"כפית","name":"כורכום","optional":false,"stock":"כורכום","substitute":null},{"amount":"חצי כפית","name":"כמון","optional":false,"stock":"כמון","substitute":null},{"amount":"כף","name":"אבקת מרק עוף","optional":false,"stock":"אבקת מרק עוף","substitute":null},{"amount":"2 כפות","name":"שמן רגיל","optional":false,"stock":"שמן רגיל","substitute":null},{"amount":"חצי כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"כפית","name":"מלח","optional":false,"stock":"מלח","substitute":null},{"amount":"3 כוסות","name":"מים רותחים","optional":false,"stock":null,"substitute":null}],"isCustom":false,"kosherType":"meaty","learnedTip":"מה למדתי היום: אבקת מרק עוף הופכת את האורז לבשרי. לפרווה, החלף במים ומלח עם עשבי תיבול ובדוק הכשר על האריזה.","minutes":30,"ninja":null,"section":"regular","servings":4,"sideDish":null,"slug":"spiced-rice","sourceName":null,"sourceUrl":null,"steps":["מחממים שמן בסיר, מוסיפים אורז שטוף ומטגנים דקה עד שקיפות קלה.","מוסיפים כורכום, כמון, צ'ילי ואבקת מרק, מערבבים 30 שניות.","מוסיפים מים רותחים ומלח, מביאים לרתיחה.","מנמיכים לאש קטנה, מכסים ומבשלים 18 דקות בלי לפתוח.","מכבים, מחכים 10 דקות ומפרידים במזלג."],"tasteReason":"אורז זהוב בכורכום, פיקנטי קלות. הבסיס לכל גריל.","tasteStars":5,"tips":["טיגון קצר של האורז בשמן שומר על גרגרים נפרדים.","לא פותחים מכסה באמצע: האדים הם הבישול.","המנוחה בסוף חשובה כמו הבישול עצמו."],"title":"אורז מתובל","twists":[{"adaptation":"לאבי: כורכום, כמון וצ'ילי מהמאגר בשמן דקה, אורז שטוף ומסונן, ואז מים רותחים. אבקת מרק עוף הופכת את המנה לבשרית, בלי זה היא פרווה.","chef":"מדהור ג'פרי","id":"rice-bloom-spices","qtyAmount":0.5,"qtyItem":"כורכום, בשמן לפני המים","qtyUnit":"כפית","reason":"שמן מתובל מצפה כל גרגר ומונע הידבקות.","stockAlt":"אין כמון? צ'יקן גריל מהמאגר בכמות קטנה, ואז המנה בשרית.","technique":"מחממים תבלינים שלמים בשמן חם עד שהם תוססים, מוסיפים את האורז ומערבבים דקה לפני המים. האורז מתכסה בשמן מתובל וכל גרגר נפרד ומבושם.","timing":"דקה אחת של טיגון האורז בתבלינים לפני הנוזל.","url":"https://www.food.com/recipe/turmeric-rice-by-madhur-jaffrey-299840"},{"adaptation":"לכבות, מגבת, מכסה, 10 דקות, ואז לאוורר במזלג עם לימון וצ'ילי מהמאגר.","chef":null,"id":"rice-rest-towel","qtyAmount":0.25,"qtyItem":"מיץ אחרי האוורור","qtyUnit":"לימון","reason":"אדים חוזרים הם הסיבה לאורז דביק מלמעלה.","stockAlt":"אין לימון? רק מלח ופלפל שחור מהמאגר.","technique":"אחרי הבישול, מנוחה של 10 דקות עם מגבת מתחת למכסה. המגבת סופגת אדים והאורז לא נרטב מלמעלה.","timing":"מנוחה לפני האוורור, לא אחריו.","url":null}],"upgrade":[{"name":"ג'ינג'ר טרי","note":"כפית מגוררת עם התבלינים נותנת חום עדין. עד אז מעט צ'ילי נוסף."}],"videoTitle":null,"videoUrl":null},{"brief":["מחבת חמה מאוד, שמן.","ביצה לקרעים, מוציאים לצד.","ירקות וצ'ילי, 3 דקות.","אורז קר, הקפצה עד חריכה.","סויה, טריאקי, ביצה ולימון."],"category":"אורז","heatLevel":2,"id":11,"imageKey":"fried-rice","ingredients":[{"amount":"3 כוסות, מאתמול הכי טוב","name":"אורז מבושל קר","optional":false,"stock":null,"substitute":null},{"amount":"2","name":"ביצים","optional":false,"stock":null,"substitute":null},{"amount":"2 כוסות","name":"ירקות חתוכים קטן (גזר, פלפל, אפונה)","optional":false,"stock":"ירקות","substitute":null},{"amount":"3 כפות","name":"רוטב סויה","optional":false,"stock":"רוטב סויה","substitute":null},{"amount":"כף","name":"רוטב טריאקי","optional":false,"stock":"רוטב טריאקי","substitute":null},{"amount":"1 פרוס","name":"צ'ילי אדום טרי","optional":false,"stock":"צ'ילי אדום טרי","substitute":null},{"amount":"2 כפות","name":"שמן רגיל","optional":false,"stock":"שמן רגיל","substitute":null},{"amount":"חצי, לסחיטה","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: אורז קר ויבש מקפיץ לגרגרים נפרדים. סויה על דפנות המחבת החמה נותנת טעם ווק.","minutes":20,"ninja":null,"section":"regular","servings":3,"sideDish":null,"slug":"fried-rice","sourceName":null,"sourceUrl":null,"steps":["מחממים ווק או מחבת גדולה על אש גבוהה עם שמן.","מקשקשים ביצים, שופכים ומערבבים לקרעים רכים. מוציאים לצד.","מקפיצים ירקות 3 דקות, מוסיפים צ'ילי ושום אם רוצים.","מוסיפים אורז קר ומפרידים גרגרים, מקפיצים 3 דקות עד חריכה קלה.","סויה וטריאקי מסביב לדפנות המחבת, מערבבים, מחזירים ביצה ולימון מעל."],"tasteReason":"מוקפץ חריף קצת עם סויה, טריאקי ולימון. מהיר ומדויק.","tasteStars":5,"tips":["אורז קר ויבש הוא הסוד: אורז טרי חם נהיה דייסה.","סויה וטריאקי עם לימון נותנים את המלוח-מתוק-חמוץ, בלי שום רוטב מוכן אחר.","סויה על דפנות המחבת החמה מתקרמלת ונותנת טעם ווק."],"title":"אורז מוקפץ","twists":[{"adaptation":"לאבי: אורז מאתמול או פרוש על מגש 15 דקות, נינג'ה מחבת בחום גבוה, סויה וטריאקי מהמאגר סביב הדפנות החמות, צ'ילי טרי ולימון בסוף.","chef":"קנג'י לופז-אלט","id":"fried-rice-dry-grains","qtyAmount":1,"qtyItem":"רוטב סויה, סביב הדופן החמה","qtyUnit":"כף","reason":"גרגרים יבשים וחום גבוה נותנים טיגון אמיתי, לא אידוי.","stockAlt":"אין אורז מאתמול? אורז טרי פרוש דק על מגש לייבוש.","technique":"אורז מבושל ומיובש מעט, מפורק בידיים לגרגרים, מחבת חמה מאוד ובכמויות קטנות. אורז רטוב או מחבת עמוסה מורידים חום והאורז מתאדה במקום להיטגן.","timing":"רוטב רק כשהאורז כבר חם ומטוגן.","url":"https://frienji.kenjilopezalt.com/posts/rules-for-fried-126471861"},{"adaptation":"ביצה אחת במחבת החמה, להוציא, לטגן אורז, להחזיר בסוף.","chef":null,"id":"fried-rice-egg-first","qtyAmount":1,"qtyItem":"לכל סועד, מטוגנת בנפרד","qtyUnit":"ביצה","reason":"חתיכות ביצה גדולות נותנות טעם ומרקם.","stockAlt":"בלי ביצה? יותר ירקות מהמאגר וצ'ילי טרי.","technique":"ביצה קודם, בנפרד, ואז מחזירים בסוף בחתיכות גדולות. ביצה שמתבשלת עם האורז נעלמת ומרטיבה אותו.","timing":"ביצה בהתחלה, חזרה בדקה האחרונה.","url":null}],"upgrade":[{"name":"שמן שומשום","note":"כפית בסוף, לא בבישול, לניחוח אסייתי. עד אז מעט טריאקי נוסף."},{"name":"ג'ינג'ר טרי","note":"מגורר עם הירקות. עד אז צ'ילי טרי מהמאגר."}],"videoTitle":null,"videoUrl":null},{"brief":["פתיתים מטוגנים עד הזהבה.","פפריקה, צ'ילי, כמון.","עגבניות, אבקת מרק, מלח.","מים רותחים, מכוסה 12 דקות.","מנוחה 5 דקות וערבוב."],"category":"תוספת","heatLevel":2,"id":12,"imageKey":"ptitim","ingredients":[{"amount":"500 גרם","name":"פתיתים","optional":false,"stock":null,"substitute":null},{"amount":"400 גרם","name":"עגבניות מרוסקות","optional":false,"stock":"עגבניות","substitute":null},{"amount":"כף","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"חצי כפית","name":"כמון","optional":false,"stock":"כמון","substitute":null},{"amount":"כף","name":"אבקת מרק עוף","optional":false,"stock":"אבקת מרק עוף","substitute":null},{"amount":"2 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"כפית","name":"מלח","optional":false,"stock":"מלח","substitute":null},{"amount":"חצי כפית לאיזון חומציות","name":"סוכר","optional":false,"stock":"סוכר","substitute":null}],"isCustom":false,"kosherType":"meaty","learnedTip":"מה למדתי היום: אבקת מרק עוף הופכת את הפתיתים לבשריים. לפרווה, החלף במים, מלח ופפריקה נוספת.","minutes":25,"ninja":null,"section":"regular","servings":4,"sideDish":null,"slug":"ptitim","sourceName":null,"sourceUrl":null,"steps":["מטגנים פתיתים בשמן זית 2 דקות עד הזהבה קלה.","מוסיפים פפריקה, צ'ילי וכמון, מערבבים 30 שניות.","מוסיפים עגבניות מרוסקות, אבקת מרק, מלח וסוכר.","מוסיפים 2.5 כוסות מים רותחים, מכסים ומבשלים על אש קטנה 12 דקות.","מכבים, מחכים 5 דקות ומערבבים. מוסיפים מעט מים אם סמיך מדי."],"tasteReason":"פתיתים ברוטב עגבניות חריף, כמו שאתה אוהב. בלי שמנת.","tasteStars":5,"tips":["הזהבת הפתיתים בשמן נותנת טעם אגוזי ומונעת הדבקה.","חצי כפית סוכר מאזנת את חומציות העגבניות בלי להמתיק.","רוצה חריף יותר? צ'ילי טרי קצוץ מעל בהגשה."],"title":"פתיתים פיקנטיים בעגבניות","twists":[{"adaptation":"לאבי: פתיתים בשמן זית עם פפריקה וצ'ילי מהמאגר 3 עד 4 דקות, ואז מים רותחים ועגבניות. אבקת מרק עוף הופכת לבשרי, בלעדיה פרווה.","chef":null,"id":"ptitim-toast","qtyAmount":1,"qtyItem":"פפריקה מתוקה בשמן, בקלייה","qtyUnit":"כפית","reason":"פתית קלוי לא מתפרק ולא נהיה דביק.","stockAlt":"אין פפריקה בשמן? כורכום מהמאגר לצבע וטעם.","technique":"קליית הפתיתים היבשים בשמן, בערבוב, עד שחלקם זהובים כהים וריחם אגוזי, ורק אז נוזל חם. הקלייה נותנת עומק טעם ושומרת על הפתיתים נפרדים.","timing":"קלייה לפני הנוזל, לא אחריו.","url":null},{"adaptation":"לכבות מעט לפני שהנוזל נגמר, לנוח, לאוורר עם לימון מהמאגר.","chef":null,"id":"ptitim-rest","qtyAmount":0.25,"qtyItem":"מיץ אחרי המנוחה","qtyUnit":"לימון","reason":"בישול יתר הוא מה שהופך פתיתים לעיסה.","stockAlt":"אין לימון? מלח עם עשבי תיבול מהמאגר.","technique":"מנוחה מכוסה 5 דקות אחרי כיבוי האש ואוורור במזלג. הפתיתים מסיימים באדים ונשארים שלמים.","timing":"מנוחה לפני האוורור.","url":null}],"upgrade":[{"name":"פפריקה מעושנת","note":"חצי כפית לרוטב עמוק יותר. עד אז פפריקה מתוקה בשמן."}],"videoTitle":null,"videoUrl":null},{"brief":["ספגטי אל דנטה, שומרים מי בישול.","שמן זית וצ'ילי, דקה בלי לשרוף.","עגבניות שרי 2 דקות.","איחוד עם מי בישול, הקפצה דקה.","לימון ומלח עשבים, הגשה מיד."],"category":"פסטה","heatLevel":3,"id":13,"imageKey":"spaghetti","ingredients":[{"amount":"400 גרם","name":"ספגטי","optional":false,"stock":null,"substitute":null},{"amount":"רבע כוס","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"1 פרוס דק","name":"צ'ילי אדום טרי","optional":false,"stock":"צ'ילי אדום טרי","substitute":null},{"amount":"חופן","name":"עגבניות שרי חצויות","optional":false,"stock":"עגבניות","substitute":null},{"amount":"גרידה ומיץ מחצי לימון","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"כפית","name":"מלח עם עשבי תיבול","optional":false,"stock":"מלח עם עשבי תיבול","substitute":null},{"amount":"שן אחת פרוסה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: מי בישול עמילניים הם הרוטב. חצי כוס מהם מחברת שמן זית וצ'ילי לספגטי מבריק.","minutes":20,"ninja":null,"section":"regular","servings":3,"sideDish":null,"slug":"spaghetti","sourceName":null,"sourceUrl":null,"steps":["מבשלים ספגטי במים מומלחים דקה פחות מהוראות האריזה. שומרים כוס מי בישול.","מחממים שמן זית על אש בינונית עם צ'ילי גרוס וטרי, דקה, בלי לשרוף.","מוסיפים עגבניות שרי ל-2 דקות עד ריכוך קל.","מעבירים ספגטי למחבת עם חצי כוס מי בישול ומקפיצים דקה.","גרידת לימון, מיץ לימון ומלח עשבים. מגישים מיד."],"tasteReason":"ספגטי, שמן זית וצ'ילי. פשוט וחריף, בלי שמנת ובלי מיונז.","tasteStars":5,"tips":["מי הבישול העמילניים יוצרים רוטב מבריק בלי שמנת.","צ'ילי בשמן חם מדי נשרף ומריר: אש בינונית ודקה אחת.","גרידת לימון נותנת רעננות בלי חומציות יתר."],"title":"ספגטי חריף בשמן זית","twists":[{"adaptation":"לאבי: שמן זית וצ'ילי מהמאגר בחום נמוך, שום רק מעט וכאופציה, ספגטי דקה לפני הזמן למחבת עם מי בישול, ערבוב חזק ולימון בסוף.","chef":"קנג'י לופז-אלט","id":"spaghetti-emulsion","qtyAmount":0.5,"qtyItem":"מי בישול עמילניים, בהדרגה","qtyUnit":"כוס","reason":"העמילן קושר שמן ומים לרוטב במקום שלולית שמן.","stockAlt":"אין לימון? פלפל שחור גרוס מהמאגר בכמות נדיבה.","technique":"באגליו א אוליו הרוטב הוא אמולסיה בין שמן זית מתובל למי בישול עמילניים: מעבירים את הפסטה כמעט מוכנה למחבת עם מצקת מי בישול ומערבבים חזק בחום גבוה עד שהרוטב קרמי ומצפה כל חוט.","timing":"מי בישול רק במחבת, לא לשפוך את כולם בכיור.","url":"https://frienji.kenjilopezalt.com/posts/magic-of-fried-e-140852881"},{"adaptation":"מים רק כסנטימטר מעל הספגטי, מלח מתון כי המים נכנסים לרוטב.","chef":null,"id":"spaghetti-less-water","qtyAmount":0.5,"qtyItem":"מלח במי הבישול","qtyUnit":"כפית","reason":"מים עמילניים הם חומר הגלם של הרוטב.","stockAlt":"אין מחבת רחבה? סיר רחב עושה את אותה עבודה.","technique":"לבשל פסטה בפחות מים מהרגיל. המים מרוכזים יותר בעמילן והרוטב נתפס טוב יותר.","timing":"מההתחלה, עם פחות מים.","url":null}],"upgrade":[{"name":"סומק","note":"קורט מעל בהגשה לחמיצות וצבע. עד אז גרידת לימון."}],"videoTitle":null,"videoUrl":null},{"brief":["מקרוני אל דנטה.","ירקות מוקפצים 3 דקות, נשארים פריכים.","צ'ילי טרי לחום.","סויה וטריאקי, הקפצה 2 דקות.","לימון מעל והגשה."],"category":"פסטה","heatLevel":2,"id":14,"imageKey":"macaroni","ingredients":[{"amount":"400 גרם","name":"מקרוני","optional":false,"stock":null,"substitute":null},{"amount":"3 כוסות","name":"ירקות לרצועות (גזר, פלפל, כרוב טרי)","optional":false,"stock":"ירקות","substitute":null},{"amount":"3 כפות","name":"רוטב סויה","optional":false,"stock":"רוטב סויה","substitute":null},{"amount":"2 כפות","name":"רוטב טריאקי","optional":false,"stock":"רוטב טריאקי","substitute":null},{"amount":"1 פרוס","name":"צ'ילי אדום טרי","optional":false,"stock":"צ'ילי אדום טרי","substitute":null},{"amount":"2 כפות","name":"שמן רגיל","optional":false,"stock":"שמן רגיל","substitute":null},{"amount":"כפית","name":"סוכר","optional":false,"stock":"סוכר","substitute":null},{"amount":"חצי, לסחיטה","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: מתוק מטריאקי וסוכר, חריף מצ'ילי טרי, חמוץ מלימון. לא צריך שום רוטב מוכן אחר.","minutes":20,"ninja":null,"section":"regular","servings":3,"sideDish":null,"slug":"macaroni","sourceName":null,"sourceUrl":null,"steps":["מבשלים מקרוני אל דנטה ומסננים.","מחבת גדולה על אש גבוהה עם שמן, מקפיצים ירקות 3 דקות עד פריכות.","מוסיפים צ'ילי ושום אם רוצים, חצי דקה.","מוסיפים מקרוני, סויה, טריאקי וסוכר. מקפיצים 2 דקות עד ציפוי מבריק.","לימון סחוט מעל ומגישים."],"tasteReason":"מקרוני מוקפץ בסויה וטריאקי, חריף קצת מהצ'ילי הטרי.","tasteStars":4,"tips":["טריאקי וסוכר למתוק, צ'ילי טרי לחריף, לימון לחמוץ.","כרוב טרי מוקפץ בקצרה זה בסדר, לא כרוב מבושל רך.","אש גבוהה וזמן קצר שומרים על הירקות פריכים."],"title":"מקרוני מוקפץ אסייתי","twists":[{"adaptation":"לאבי: מקרוני דקה לפני הזמן, סינון וייבוש, נינג'ה מחבת חמה, ירקות מהמאגר קודם, סויה וטריאקי על הדופן, צ'ילי טרי ולימון בסוף.","chef":"קנג'י לופז-אלט","id":"macaroni-dry-noodles","qtyAmount":1,"qtyItem":"רוטב סויה, על הדופן החמה","qtyUnit":"כף","reason":"אטרייה יבשה נחרכת, אטרייה רטובה מתאדה.","stockAlt":"אין טריאקי? סויה עם סוכר מהמאגר.","technique":"במוקפץ אטריות: מבשלים כמעט עד הסוף, מסננים ומייבשים היטב, מצפים במעט שמן, ומטגנים בחום גבוה. רוטב סויה על דופן המחבת החמה נחרך מעט ונותן טעם מעושן, והמנה נשארת יבשה ולא רטובה.","timing":"רוטב רק אחרי שהמקרוני חם ויבש במחבת.","url":"https://brightculinary.com/recipes/smoky-wok-hei-vegetable-lo-mein-0ea574/"},{"adaptation":"גזר ופלפל מהמאגר דקה, ואז מקרוני וצ'ילי טרי.","chef":null,"id":"macaroni-veg-first","qtyAmount":0.5,"qtyItem":"לכל סועד, חתוך דק","qtyUnit":"פלפל","reason":"זמני בישול שונים דורשים סדר, לא ערבוב אחד.","stockAlt":"אין פלפל? עגבניות מהמאגר בסוף בלבד.","technique":"ירקות קשים קודם, רכים אחר כך, מקרוני בסוף. סדר נכון שומר על כל דבר פריך ולא רך מדי.","timing":"ירקות לפני המקרוני, לא יחד.","url":null}],"upgrade":[{"name":"שמן שומשום","note":"כפית בסוף לניחוח. עד אז טריאקי מהמאגר."},{"name":"ג'ינג'ר טרי","note":"מגורר עם הירקות. עד אז צ'ילי טרי."}],"videoTitle":null,"videoUrl":null},{"brief":["עגבניות ופלפלים בסיר רחב.","25 דקות צמצום נוזלים.","שמן, פפריקה, צ'ילי, מלח.","עוד 15 עד 20 דקות עד סמיך.","תיקון חריפות והגשה."],"category":"סלט","heatLevel":2,"id":15,"imageKey":"matbucha","ingredients":[{"amount":"1 ק\"ג, קצוצות גס","name":"עגבניות בשלות","optional":false,"stock":"עגבניות","substitute":null},{"amount":"3, קצוצים","name":"פלפלים אדומים","optional":false,"stock":"ירקות","substitute":null},{"amount":"1 עד 2, קצוץ","name":"צ'ילי אדום טרי","optional":false,"stock":"צ'ילי אדום טרי","substitute":null},{"amount":"כף גדושה","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"רבע כוס","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"כפית","name":"מלח","optional":false,"stock":"מלח","substitute":null},{"amount":"כפית לאיזון","name":"סוכר","optional":false,"stock":"סוכר","substitute":null},{"amount":"2 שיניים פרוסות","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: מטבוחה מוכנה כשהשמן נפרד קלות בקצוות והכף משאירה שביל בסיר.","minutes":50,"ninja":null,"section":"salad","servings":6,"sideDish":null,"slug":"matbucha","sourceName":null,"sourceUrl":null,"steps":["שמים עגבניות ופלפלים בסיר רחב על אש בינונית.","מבשלים 25 דקות תוך ערבוב מדי פעם, עד שהנוזלים מצטמצמים.","מוסיפים שמן זית, פפריקה, צ'ילי, מלח וסוכר.","מנמיכים ומבשלים עוד 15 עד 20 דקות עד מרקם סמיך ומבריק.","טועמים, מתקנים חריפות ומלח. מגישים חם או בטמפרטורת החדר."],"tasteReason":"מטבוחה עשירה ופיקנטית, בישול איטי עד ריכוז. בדיוק כמו שאתה אוהב.","tasteStars":5,"tips":["הסבלנות היא המתכון: מטבוחה מוכנה כשהשמן נפרד קלות בקצוות.","פפריקה בשמן נותנת צבע ועומק בלי חריפות יתר, הצ'ילי הטרי שולט בחום.","למחרת היא טעימה יותר. שומרים במקרר עד שבוע."],"title":"מטבוחה","twists":[{"adaptation":"לאבי: פלפלים חרוכים בנינג'ה גריל MAX 260 מעלות, קילוף בלי מים, בישול איטי עם פפריקה מתוקה בשמן וצ'ילי מהמאגר. שום רק מעט וכאופציה.","chef":"ג'ואן נתן","id":"matbucha-slow","qtyAmount":1,"qtyItem":"פפריקה מתוקה בשמן, באמצע הבישול","qtyUnit":"כפית","reason":"בישול איטי מרכז סוכרים ונותן את הברק של מטבוחה אמיתית.","stockAlt":"אין פפריקה בשמן? פפריקה מתוקה עם שמן זית מהמאגר.","technique":"במטבוחה המרוקאית של גברת זריהן, שנתנה את המתכון לג'ואן נתן, מבשלים לאט עד ש'העין אוכלת': פלפלים חרוכים ומקולפים בלי מים, עגבניות ופפריקה על אש נמוכה, מעיכה במזלג, עד שהנוזל מתאדה והמרקם סמיך ומבריק.","timing":"פפריקה לא בהתחלה, שלא תישרף ותמרר.","url":"https://jwa.org/blog/eating-jewish-salade-cuite"},{"adaptation":"כף שמן זית מהמאגר מעל כל מנה בהגשה, עם לימון אם אוהבים.","chef":null,"id":"matbucha-oil-finish","qtyAmount":1,"qtyItem":"שמן זית, בהגשה","qtyUnit":"כף","reason":"הברק והטעם של השמן נשמרים כשהוא לא מתבשל.","stockAlt":"אין שמן זית? שמן רגיל מהמאגר, פחות טעם אבל עובד.","technique":"שמן זית טוב רק בסוף, כשהמטבוחה כבר סמיכה. שמן מוקדם מדי נבלע, שמן בסוף מבריק ונותן טעם.","timing":"רק בהגשה, לא בבישול.","url":null}],"upgrade":[{"name":"פפריקה מעושנת","note":"חצי כפית לעומק מעושן. עד אז פפריקה מתוקה בשמן."}],"videoTitle":null,"videoUrl":null},{"brief":["קוביות קטנות ושוות.","צ'ילי טרי קצוץ דק.","לימון, שמן זית, מלח עשבים, כמון.","מנוחה 10 דקות לספיגה.","תיקון טעם והגשה."],"category":"סלט","heatLevel":2,"id":16,"imageKey":"moroccan-salad","ingredients":[{"amount":"4, קוביות קטנות","name":"עגבניות","optional":false,"stock":"עגבניות","substitute":null},{"amount":"3, קוביות קטנות","name":"מלפפונים","optional":false,"stock":"מלפפונים","substitute":null},{"amount":"1, קוביות קטנות","name":"פלפל אדום","optional":false,"stock":"ירקות","substitute":null},{"amount":"חצי קטן, קצוץ דק","name":"בצל סגול","optional":true,"stock":"ירקות","substitute":null},{"amount":"חצי עד אחד, קצוץ דק","name":"צ'ילי אדום טרי","optional":false,"stock":"צ'ילי אדום טרי","substitute":null},{"amount":"מיץ מלימון שלם","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"3 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"כפית","name":"מלח עם עשבי תיבול","optional":false,"stock":"מלח עם עשבי תיבול","substitute":null},{"amount":"חצי כפית","name":"כמון","optional":false,"stock":"כמון","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: מלח קרוב להגשה. מלח מוקדם מדי מוציא נוזלים ומרכך את הקוביות.","minutes":15,"ninja":null,"section":"salad","servings":4,"sideDish":null,"slug":"moroccan-salad","sourceName":null,"sourceUrl":null,"steps":["חותכים את כל הירקות לקוביות קטנות ושוות.","מערבבים בקערה רחבה עם צ'ילי ובצל אם רוצים.","מוסיפים מיץ לימון, שמן זית, מלח עשבים וכמון.","מערבבים ומחכים 10 דקות לספיגת טעמים.","טועמים ומתקנים לימון, מלח וחריפות לפני הגשה."],"tasteReason":"סלט מרוקאי עשיר, לימוני ופיקנטי. חיתוך קטן ותיבול נדיב.","tasteStars":5,"tips":["חיתוך קטן ושווה הוא ההבדל בין סלט מרוקאי לסלט רגיל.","הכמון בכמות קטנה נותן את החתימה המרוקאית בלי להשתלט.","מלח רק קרוב להגשה, אחרת הירקות מגירים נוזלים."],"title":"סלט מרוקאי","twists":[{"adaptation":"לאבי: קצוץ קטן ואחיד, לימון וצ'ילי טרי מהמאגר, מלח רק בהגשה כדי שלא יוציא מים.","chef":"מייקל סולומונוב","id":"moroccan-salad-chop","qtyAmount":0.5,"qtyItem":"מיץ, בהגשה","qtyUnit":"לימון","reason":"קצוץ אחיד נותן בכל כף את כל הטעמים יחד.","stockAlt":"אין לימון? חומץ מהמאגר בכמות קטנה.","technique":"בסלט הישראלי של סולומונוב הכל קצוץ קטן ואחיד, עגבניות בשלות אך יציבות, הרבה לימון סחוט טרי ושמן זית טוב, ומגישים מיד. האיזון הוא חמיצות לימון, עושר שמן ומתיקות עגבנייה.","timing":"מלח ולימון רק ברגע ההגשה.","url":"https://aish.com/israeli-salad/"},{"adaptation":"עגבניות ומלפפונים מהמאגר במסננת, ואז שמן, לימון וצ'ילי.","chef":null,"id":"moroccan-salad-drain","qtyAmount":1,"qtyItem":"לכל סועד, מסוננת 5 דקות","qtyUnit":"עגבנייה","reason":"פחות מים, יותר טעם בכל ביס.","stockAlt":"אין זמן? להגיש מיד אחרי התיבול.","technique":"לסנן עגבניות קצוצות 5 דקות במסננת. הסלט נשאר פריך ולא שוחה במיץ.","timing":"סינון לפני התיבול.","url":null}],"upgrade":[{"name":"סומק","note":"כפית מעל לחמיצות וצבע. עד אז עוד לימון מהמאגר."},{"name":"ליים","note":"במקום חלק מהלימון לחמיצות חדה. עד אז לימון."}],"videoTitle":null,"videoUrl":null},{"brief":["חריצים רדודים בשני צדי הדג.","צ'רמולה על הדג ובבטן, השריה קצרה.","מצע תפוחי אדמה ועגבניות בתבנית.","דג מעל, זיתים ולימון כבוש.","צלייה 200 מעלות עד 60 עד 63 במדחום."],"category":"דג","heatLevel":2,"id":17,"imageKey":"denis-chermoula","ingredients":[{"amount":"2 דגים, כ-400 גרם כל אחד","name":"דניס שלם נקי עם קשקשים","optional":false,"stock":null,"substitute":null},{"amount":"חצי כוס דחוסה","name":"כוסברה טרייה קצוצה","optional":false,"stock":null,"substitute":null},{"amount":"רבע כוס","name":"פטרוזיליה קצוצה","optional":false,"stock":null,"substitute":null},{"amount":"1 קטן","name":"לימון כבוש, קליפה קצוצה","optional":false,"stock":null,"substitute":null},{"amount":"150 גרם","name":"זיתים ירוקים ושחורים מגולענים","optional":false,"stock":null,"substitute":null},{"amount":"מיץ מלימון שלם ועוד חצי להגשה","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"רבע כוס","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"כפית","name":"כמון","optional":false,"stock":"כמון","substitute":null},{"amount":"כפית","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"חצי כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"כפית","name":"מלח","optional":false,"stock":"מלח","substitute":null},{"amount":"500 גרם, למצע","name":"תפוחי אדמה פרוסים דק","optional":false,"stock":"תפוחי אדמה","substitute":null},{"amount":"2","name":"עגבניות פרוסות","optional":false,"stock":"עגבניות","substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"fish","learnedTip":"מה למדתי היום: חריצים רדודים באלכסון בשני צדי הדג השלם לפני הצ'רמולה מכניסים טעם פנימה ומקצרים בישול, בהשראת אוטולנגי בעיבוד אישי.","minutes":55,"ninja":{"accessory":"תבנית צלייה","note":"Smart Cook: מדחום בחלק העבה ליד העצם, יעד 60 עד 63 מעלות. דג בנפרד מבשר, על תבנית נקייה.","program":"צלייה","temp":"200 מעלות","time":"18 עד 22 דקות לפי עובי"},"section":"ninja","servings":2,"sideDish":"תפוחי אדמה בצ'רמולה או אורז ספרדי יהודי עם חומוס ופפריקה, שניהם פרווה ומתאימים לדג.","slug":"denis-chermoula","sourceName":"אוטולנגי, דג בצ'רמולה עם זיתים ולימון כבוש, בעיבוד אישי","sourceUrl":"https://ottolenghi.co.uk/pages/recipes/chermoula-marinated-sea-bass-olives-preserved-lemon","steps":["חורצים 3 עד 4 חריצים רדודים באלכסון בכל צד של הדג, בלי לחתוך עד העצם.","מערבבים כוסברה, פטרוזיליה, שמן זית, מיץ לימון, כמון, פפריקה, צ'ילי, מלח ושום אם רוצים לצ'רמולה.","מורחים צ'רמולה על הדג מבחוץ, בחריצים ובבטן. משרים 20 עד 30 דקות במקרר.","מסדרים בתבנית הנינג'ה מצע תפוחי אדמה ועגבניות עם מעט שמן ומלח.","מניחים את הדג על המצע, מפזרים זיתים ולימון כבוש מעל ובבטן.","צלייה 200 מעלות, 18 עד 22 דקות לפי עובי הדג. בודקים במדחום בחלק העבה: 60 עד 63 מעלות, והבשר לבן ומתפרק.","מנוחה 3 דקות, סחיטת לימון טרי ומגישים את התבנית לשולחן."],"tasteReason":"דג שלם צלוי, צ'רמולה פיקנטית, זיתים ולימון כבוש. מרוקאי בדיוק לטעם שלך.","tasteStars":5,"tips":["דניס מזוהה עם סנפירים וקשקשים. קנה דג שלם שאפשר לזהות ובדוק הכשר אצל המוכר.","לימון כבוש מלוח וחמוץ: מוסיפים מלח לצ'רמולה בזהירות וטועמים.","המצע סופג את מיצי הדג והצ'רמולה, זה החלק הכי טעים בתבנית.","חריפות שולטים בה עם הצ'ילי הגרוס, לא עם הלימון הכבוש."],"title":"דניס בצ'רמולה עם זיתים ולימון כבוש","twists":[{"adaptation":"לאבי: אותו עיקרון על דניס מזוהה וכשר, צ'רמולה מכוסברה, כמון, פפריקה וצ'ילי מהמאגר, נינג'ה צלייה 200 מעלות, מדחום 60 עד 63 מעלות. שום רק מעט וכאופציה.","chef":"יוטם אוטולנגי","id":"denis-scores","qtyAmount":1,"qtyItem":"כמון בצ'רמולה","qtyUnit":"כפית","reason":"החריצים מכניסים טעם לבשר ומקצרים בישול לא אחיד.","stockAlt":"אין לימון כבוש? לימון טרי ומלח מהמאגר, לבדוק הכשר לזיתים קנויים.","technique":"חריצים רדודים באלכסון בדג שלם לפני הצ'רמולה, מריחה מבפנים ומבחוץ ומנוחה במקרר שעה עד שלוש. תפוחי אדמה פרוסים דק נחלטים 3 עד 4 דקות ויוצרים מצע עם עגבניות, זיתים ולימון כבוש בתוך הדג.","timing":"חריצים ומשרה שעה לפני הצלייה.","url":"https://ottolenghi.co.uk/pages/recipes/chermoula-marinated-sea-bass-olives-preserved-lemon"},{"adaptation":"לנוח, ואז לימון טרי וצ'ילי מהמאגר מעל.","chef":null,"id":"denis-rest","qtyAmount":0.5,"qtyItem":"מיץ אחרי המנוחה","qtyUnit":"לימון","reason":"דג שנחתך מיד מאבד מיצים לצלחת.","stockAlt":"אין לימון טרי? גרידה מהמאגר.","technique":"מנוחה של 5 דקות לדג שלם לפני ההגשה, מכוסה רופף. המיצים מתייצבים והבשר לא מתפרק.","timing":"לימון אחרי המנוחה, לא לפניה.","url":null}],"upgrade":[{"name":"סומק","note":"קורט מעל בהגשה לחמיצות נוספת. עד אז לימון טרי מהמאגר."}],"videoTitle":null,"videoUrl":null},{"brief":["בשר מתובל, קציצות וקירור.","פלפלים מטוגנים עד חריכה קלה.","עגבניות ותבלינים, רוטב 12 דקות.","קציצות ברוטב, מכוסה 20 דקות.","לימון סחוט ותיקון טעם."],"category":"בקר","heatLevel":2,"id":18,"imageKey":"moroccan-meatballs","ingredients":[{"amount":"700 גרם","name":"בשר בקר טחון","optional":false,"stock":null,"substitute":null},{"amount":"1","name":"בצל קטן מגורר וסחוט","optional":false,"stock":null,"substitute":null},{"amount":"חצי כוס","name":"פטרוזיליה קצוצה","optional":false,"stock":null,"substitute":null},{"amount":"כפית וחצי","name":"כמון","optional":false,"stock":"כמון","substitute":null},{"amount":"2 כפיות","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"חצי כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"כפית וחצי","name":"מלח","optional":false,"stock":"מלח","substitute":null},{"amount":"3","name":"פלפלים אדומים לרצועות","optional":false,"stock":null,"substitute":null},{"amount":"800 גרם","name":"עגבניות מרוסקות","optional":false,"stock":"עגבניות","substitute":null},{"amount":"3 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"חצי כפית לאיזון","name":"סוכר","optional":false,"stock":"סוכר","substitute":null},{"amount":"חצי, לסחיטה בסוף","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"meaty","learnedTip":"מה למדתי היום: רוטב שמתבשל לפני הקציצות נותן טעם עמוק, והקציצות רק מתבשלות בו בעדינות ולא מתפרקות.","minutes":55,"ninja":null,"section":"regular","servings":4,"sideDish":"אורז מתובל או פתיתים פיקנטיים בעגבניות שסופגים את הרוטב. שניהם בשריים עם אבקת מרק עוף, מתאים למנה.","slug":"moroccan-meatballs","sourceName":null,"sourceUrl":null,"steps":["מערבבים בשר, בצל סחוט, פטרוזיליה, כפית כמון, כפית פפריקה, צ'ילי ומלח. ערבוב קצר בלבד.","יוצרים קציצות בגודל כדור פינג פונג ומקררים 15 דקות.","מחממים שמן זית בסיר רחב ומטגנים רצועות פלפלים 6 דקות עד ריכוך וחריכה קלה.","מוסיפים עגבניות, חצי כפית כמון, כפית פפריקה, סוכר ומלח. מבשלים 12 דקות לרוטב סמיך.","מניחים קציצות ברוטב בשכבה אחת, מכסים ומבשלים על אש קטנה 20 דקות. לא מערבבים בכף, מנערים את הסיר.","סוחטים לימון, טועמים ומתקנים מלח וחריפות. מגישים עם הרוטב."],"tasteReason":"קציצות בקר רכות ברוטב פלפלים ועגבניות פיקנטי, כמון ופפריקה. בשרי.","tasteStars":5,"tips":["בצל מגורר וסחוט נותן עסיסיות בלי להרטיב את התערובת.","ניעור סיר במקום ערבוב שומר על הקציצות שלמות.","למחרת הקציצות טעימות יותר, הרוטב נספג פנימה."],"title":"קציצות בקר מרוקאיות ברוטב פלפלים","twists":[{"adaptation":"לאבי: בלי ראס אל חנות, עם כמון, פפריקה, כורכום וצ'ילי מהמאגר, לחם במים בלבד. צריבה קצרה ואז רוטב פלפלים, מדחום 71 מעלות.","chef":"סוזי קרדשה","id":"moroccan-meatballs-chill","qtyAmount":0.5,"qtyItem":"מושרית במים וסחוטה","qtyUnit":"פרוסת לחם","reason":"קציצה קרה ומהודקת שומרת צורה ברוטב.","stockAlt":"אין לחם? פירורי לחם כשרים מהחנות, לבדוק הכשר.","technique":"קציצות קיפטה מרוקאיות: לחם קלויה מושרית במים וסחוטה, בצל אדום מגורר, תבלינים חזקים, גלגול קטן וקירור 30 דקות. הקירור מונע התפרקות והלחם שומר עסיסיות.","timing":"קירור 30 דקות לפני הצריבה.","url":"https://www.themediterraneandish.com/best-moroccan-meatballs/"},{"adaptation":"רוטב מהמאגר לרתיחה עדינה, קציצות פנימה בלי ערבוב 5 דקות ראשונות.","chef":null,"id":"moroccan-meatballs-sauce-first","qtyAmount":1,"qtyItem":"לכל סועד ברוטב","qtyUnit":"פלפל","reason":"חום מיידי סוגר את משטח הקציצה.","stockAlt":"אין פלפלים טריים? עגבניות מהמאגר ופפריקה בשמן.","technique":"רוטב פלפלים מוכן ורותח בעדינות לפני שהקציצות נכנסות. קציצה ברוטב קר מתפרקת, ברוטב חם מתייצבת.","timing":"רוטב חם קודם, קציצות אחר כך.","url":null}],"upgrade":[{"name":"פפריקה מעושנת","note":"חצי כפית ברוטב לעומק. עד אז פפריקה מתוקה בשמן מהמאגר."}],"videoTitle":null,"videoUrl":null},{"brief":["מרינדת לימון, פפריקה וצ'ילי.","השריה 20 דקות לפחות.","גריל HI, ניעור עודפים.","6 עד 7 דקות לצד, 74 במדחום.","פריסה ולימון טרי מעל."],"category":"עוף","heatLevel":2,"id":19,"imageKey":"lemon-pargiyot","ingredients":[{"amount":"700 גרם","name":"פרגיות (ירך עוף ללא עצם)","optional":false,"stock":null,"substitute":null},{"amount":"גרידה ומיץ מלימון שלם, ועוד חצי להגשה","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"כף","name":"צ'יקן גריל","optional":false,"stock":"צ'יקן גריל","substitute":null},{"amount":"כפית","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"חצי כפית","name":"כורכום","optional":false,"stock":"כורכום","substitute":null},{"amount":"1 פרוס דק","name":"צ'ילי אדום טרי","optional":false,"stock":"צ'ילי אדום טרי","substitute":null},{"amount":"2 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"חצי כפית לקרמל","name":"סוכר","optional":false,"stock":"סוכר","substitute":null},{"amount":"כפית","name":"מלח עם עשבי תיבול","optional":false,"stock":"מלח עם עשבי תיבול","substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"meaty","learnedTip":"מה למדתי היום: גרידת לימון במרינדה ומיץ לימון טרי בסוף נותנים שני סוגי חמיצות, עמוק ורענן.","minutes":35,"ninja":{"accessory":"פלטת גריל","note":"Smart Cook: יעד 74 מעלות פנימי לעוף. אם הקצוות משחירים מהר, מורידים ל-MED בדקות האחרונות.","program":"גריל","temp":"HI - 250 מעלות","time":"12 עד 14 דקות כולל הפיכה"},"section":"ninja","servings":3,"sideDish":"תפוחי אדמה בצ'רמולה או סלט גזר מרוקאי, שניהם פרווה ומאזנים את החריפות.","slug":"lemon-pargiyot","sourceName":null,"sourceUrl":null,"steps":["מערבבים גרידת לימון, מיץ לימון, שמן זית, צ'יקן גריל, פפריקה, כורכום, סוכר, מלח עשבים וצ'ילי.","משרים פרגיות במרינדה 20 דקות לפחות, עדיף שעה במקרר.","מחממים גריל על HI ומנערים עודפי מרינדה.","צולים 6 עד 7 דקות לצד עד קצוות מקורמלים ו-74 מעלות פנימי במדחום.","מנוחה 3 דקות, פריסה לרצועות, סחיטת לימון טרי וצ'ילי מעל."],"tasteReason":"פרגיות צלויות בלימון, פפריקה וצ'ילי, עם קצוות מקורמלים. בשרי.","tasteStars":5,"tips":["חצי כפית סוכר עוזרת לקרמל בלי להמתיק את המנה.","לימון טרי בסוף מחזיר את החמיצות שהגריל לקח.","לא חותכים מיד: מנוחה של 3 דקות שומרת את המיצים בפנים."],"title":"פרגיות פיקנטיות בלימון","twists":[{"adaptation":"לאבי: משחת לימון מהירה מהמאגר, שמן זית במקום כל תוספת חלבית, כורכום וכמון מהמאגר, פרגיות בנינג'ה גריל MED 230 מעלות, מדחום 74 מעלות, לימון טרי בסוף.","chef":"יוטם אוטולנגי","id":"lemon-pargiyot-cheat-preserved","qtyAmount":0.5,"qtyItem":"למשחה המהירה","qtyUnit":"לימון","reason":"שתי שכבות לימון נותנות עומק וחמיצות טרייה יחד.","stockAlt":"אין זמן למשחה? גרידת לימון ומיץ מהמאגר עם מעט סוכר.","technique":"לימון כבוש מהיר: פרוסות לימון מתבשלות במיץ לימון ומלח 12 עד 14 דקות עד שהקליפה שקופה, ונטחנות למשחה. מקבלים עומק של לימון כבוש בלי שבועות בצנצנת, ומשלבים עם לימון טרי לרוטב כפול לימון.","timing":"משחה לפני, לימון טרי רק בהגשה.","url":"https://ottolenghi.co.uk/pages/recipes/double-lemon-chicken-cheats-preserved-lemon"},{"adaptation":"גרידה וצ'ילי טרי מהמאגר מעל הפרגיות בהגשה.","chef":null,"id":"lemon-pargiyot-zest-end","qtyAmount":0.25,"qtyItem":"גרידה, בהגשה","qtyUnit":"לימון","reason":"שמני הגרידה הם הריח, וחום הורס אותם.","stockAlt":"אין לימון טרי? מיץ לימון מהמאגר.","technique":"גרידת לימון רק בסוף. גרידה בבישול ארוך מאבדת ריח ונהיית מרה.","timing":"רק בהגשה.","url":null}],"upgrade":[{"name":"ליים","note":"במקום חלק מהלימון לחמיצות חדה יותר. עד אז לימון מהמאגר."},{"name":"סומק","note":"קורט מעל הפרוסות בהגשה. עד אז גרידת לימון נוספת."}],"videoTitle":null,"videoUrl":null},{"brief":["גזר מבושל עד רך, לא מתפורר.","סינון טוב ואידוי נוזלים.","תיבול בעודו חם: כמון ופפריקה.","לימון ושמן זית מעל.","עשבי תיבול ומנוחה 15 דקות."],"category":"סלט","heatLevel":1,"id":20,"imageKey":"carrot-salad","ingredients":[{"amount":"800 גרם","name":"גזרים קלופים לפרוסות שוות","optional":false,"stock":null,"substitute":null},{"amount":"כפית","name":"כמון","optional":false,"stock":"כמון","substitute":null},{"amount":"כפית","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"רבע כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"מיץ מלימון שלם","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"3 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"חצי כפית","name":"מלח","optional":false,"stock":"מלח","substitute":null},{"amount":"רבע כוס","name":"פטרוזיליה או כוסברה קצוצה","optional":false,"stock":null,"substitute":null},{"amount":"חצי שן כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: מסננים את הגזר היטב ומתבלים בעודו חם, ככה הוא סופג כמון ולימון פנימה, בהשראת סוזי קרדשה בעיבוד אישי.","minutes":30,"ninja":null,"section":"salad","servings":4,"sideDish":null,"slug":"carrot-salad","sourceName":"סוזי קרדשה, סלט גזר מרוקאי, בעיבוד אישי","sourceUrl":"https://www.themediterraneandish.com/moroccan-carrot-salad/","steps":["מבשלים גזר במים מומלחים 12 עד 15 דקות עד רך אבל לא מתפורר.","מסננים היטב ומשאירים במסננת 3 דקות לאידוי נוזלים.","מעבירים חם לקערה ומתבלים מיד בכמון, פפריקה, צ'ילי, מלח ושום אם רוצים.","מוסיפים מיץ לימון ושמן זית ומערבבים בעדינות.","מפזרים פטרוזיליה או כוסברה, מחכים 15 דקות לספיגה ומגישים בטמפרטורת החדר."],"tasteReason":"גזר מבושל בכמון, פפריקה ולימון, פיקנטי קלות. פרווה ומתאים לכל מנה.","tasteStars":5,"tips":["פרוסות שוות מתבשלות באותו קצב, בלי חתיכות קשות ורכות יחד.","סלט מימי הוא סלט שלא סונן מספיק. שלוש דקות במסננת פותרות את זה.","למחרת מהמקרר הוא עמוק יותר, מגישים בטמפרטורת החדר."],"title":"סלט גזר מרוקאי","twists":[{"adaptation":"לאבי: סינון מלא, תיבול חם בלימון, כמון, פפריקה וצ'ילי מהמאגר. שום רק מעט וכאופציה.","chef":"סוזי קרדשה","id":"carrot-warm-season","qtyAmount":0.5,"qtyItem":"כמון, על גזר חם","qtyUnit":"כפית","reason":"גזר חם סופג, גזר קר ורטוב דוחה תיבול.","stockAlt":"אין כמון? פפריקה מתוקה בשמן מהמאגר.","technique":"סלט גזר מרוקאי: מבשלים גזר עד רך אך לא מתפרק, מסננים היטב ומתבלים בעודו חם. גזר חם ומסונן סופג לימון, כמון ושמן לתוך הבשר, לא רק על המשטח.","timing":"תיבול מיד אחרי הסינון, כשהגזר חם.","url":"https://www.themediterraneandish.com/moroccan-carrot-salad/"},{"adaptation":"לנוח בטמפרטורת החדר, לטעום ולתקן לימון ומלח מהמאגר.","chef":null,"id":"carrot-rest","qtyAmount":0.25,"qtyItem":"מיץ נוסף אחרי המנוחה","qtyUnit":"לימון","reason":"טעם אחרי מנוחה הוא הטעם האמיתי של הסלט.","stockAlt":"אין זמן? להגיש חם, גם טעים.","technique":"מנוחה של 20 דקות לפני ההגשה. הטעמים מתמזגים והחריפות מתרככת.","timing":"תיקון טעם רק אחרי המנוחה.","url":null}],"upgrade":[{"name":"סומק","note":"חצי כפית מעל לחמיצות וצבע. עד אז עוד לימון מהמאגר."}],"videoTitle":null,"videoUrl":null},{"brief":["פלפלים חרוכים מכל הצדדים.","אידוי, קילוף בלי שטיפה, רצועות.","עגבניות ותבלינים, צמצום 12 דקות.","פלפלים פנימה, עוד 8 עד 10 דקות.","לימון ועשבי תיבול, הגשה."],"category":"סלט","heatLevel":2,"id":21,"imageKey":"taktouka","ingredients":[{"amount":"5 גדולים","name":"פלפלים ירוקים ואדומים שלמים","optional":false,"stock":null,"substitute":null},{"amount":"600 גרם","name":"עגבניות בשלות קצוצות","optional":false,"stock":"עגבניות","substitute":null},{"amount":"3 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"כפית","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"חצי כפית","name":"כמון","optional":false,"stock":"כמון","substitute":null},{"amount":"חצי כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"חצי כפית","name":"מלח","optional":false,"stock":"מלח","substitute":null},{"amount":"כף מיץ","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"רבע כוס","name":"פטרוזיליה וכוסברה קצוצות","optional":false,"stock":null,"substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: לא שוטפים פלפלים חרוכים אחרי הקילוף. השטיפה מורידה את טעם העשן שכל המנה בנויה עליו.","minutes":50,"ninja":{"accessory":"פלטת גריל","note":"מסובבים את הפלפלים כל 3 עד 4 דקות עד חריכה אחידה.","program":"גריל","temp":"HI - 250 מעלות","time":"12 עד 16 דקות לחריכת הפלפלים"},"section":"salad","servings":4,"sideDish":null,"slug":"taktouka","sourceName":"סוזי קרדשה, טקטוקה מרוקאית, בעיבוד אישי","sourceUrl":"https://www.themediterraneandish.com/taktouka-moroccan-tomato-and-roasted-bell-pepper-salad/","steps":["חורכים פלפלים שלמים בגריל HI בנינג'ה או על להבה, מסובבים כל כמה דקות עד שהקליפה שחורה ומבעבעת, 12 עד 16 דקות.","מעבירים לקערה, מכסים 10 דקות לאידוי, מקלפים בלי לשטוף וחותכים לרצועות.","מחממים שמן זית במחבת רחבה, מוסיפים עגבניות, פפריקה, כמון, צ'ילי, מלח ושום אם רוצים.","מבשלים 12 דקות עד שהעגבניות מתרככות והנוזלים מצטמצמים.","מוסיפים פלפלים ומבשלים עוד 8 עד 10 דקות עד שאין נוזל חופשי.","מיץ לימון ועשבי תיבול בסוף. מגישים חם או בטמפרטורת החדר."],"tasteReason":"פלפלים חרוכים מבושלים בעגבניות, פפריקה וכמון. סלט מבושל מרוקאי, פרווה.","tasteStars":5,"tips":["הטקטוקה מוכנה כשהכף משאירה שביל יבש במחבת.","פלפל ירוק נותן מרירות עדינה ומסורתית, אדום מתיקות. שילוב של שניהם מאוזן.","טעים למחרת, כשהטעמים מתיישבים. שומרים במקרר עד 4 ימים."],"title":"טקטוקה מפלפלים ועגבניות","twists":[{"adaptation":"לאבי: חריכת פלפלים בנינג'ה גריל MAX 260 מעלות, קילוף בלי מים, בישול עם כמון, פפריקה וצ'ילי מהמאגר עד צמצום. שום רק מעט וכאופציה.","chef":"סוזי קרדשה","id":"taktouka-char-peel","qtyAmount":1,"qtyItem":"חרוך ומקולף","qtyUnit":"פלפל","reason":"קליפה חרוכה היא טעם, קליפה מבושלת היא מרקם לא נעים.","stockAlt":"אין פלפלים טריים? פלפלים קלויים כשרים מהחנות, לבדוק הכשר.","technique":"טקטוקה מרוקאית: פלפלים ועגבניות מבושלים לאט עם כמון ופפריקה עד שהנוזלים מצטמצמים והסלט מבריק. הפלפלים נחרכים ומתקלפים קודם, וזה נותן את הטעם המעושן.","timing":"חריכה וקילוף לפני הבישול, כמון באמצע.","url":"https://www.themediterraneandish.com/taktouka-moroccan-tomato-and-roasted-bell-pepper-salad/"},{"adaptation":"מיץ לימון מהמאגר אחרי כיבוי האש, עם שמן זית מעל.","chef":null,"id":"taktouka-lemon-end","qtyAmount":0.25,"qtyItem":"מיץ, בסוף","qtyUnit":"לימון","reason":"חמיצות טרייה מרימה סלט מבושל.","stockAlt":"אין לימון? חומץ מהמאגר בכמות קטנה.","technique":"לימון רק בסוף הבישול. חומצה מוקדמת מאטה ריכוך ומחווירה צבע.","timing":"רק אחרי כיבוי האש.","url":null}],"upgrade":[{"name":"פפריקה מעושנת","note":"חצי כפית מחזקת את העשן. עד אז חריכת פלפלים טובה עושה את העבודה."}],"videoTitle":null,"videoUrl":null},{"brief":["סלק שלם מבושל עד רך.","קילוף וחיתוך לקוביות.","תיבול חם: כמון וצ'ילי.","לימון ושמן זית.","פטרוזיליה ומנוחה 15 דקות."],"category":"סלט","heatLevel":1,"id":22,"imageKey":"beet-salad","ingredients":[{"amount":"700 גרם, כ-4 בינוניים","name":"סלקים שלמים עם קליפה","optional":false,"stock":null,"substitute":null},{"amount":"כפית","name":"כמון","optional":false,"stock":"כמון","substitute":null},{"amount":"מיץ מלימון שלם","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"3 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"חצי כפית","name":"מלח","optional":false,"stock":"מלח","substitute":null},{"amount":"רבע כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"רבע כוס","name":"פטרוזיליה קצוצה","optional":false,"stock":null,"substitute":null},{"amount":"קורט לאיזון","name":"סוכר","optional":false,"stock":"סוכר","substitute":null},{"amount":"חצי שן כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: סלק מתבשל שלם עם הקליפה ושומר צבע וטעם. מקלפים אחרי הבישול כשהוא עוד חם, הקליפה נשלפת ביד.","minutes":50,"ninja":null,"section":"salad","servings":4,"sideDish":null,"slug":"beet-salad","sourceName":null,"sourceUrl":null,"steps":["שוטפים סלקים ומבשלים שלמים במים 35 עד 45 דקות עד שסכין נכנסת בקלות.","מצננים מעט, מקלפים וחותכים לקוביות או פרוסות.","מתבלים בעודו חם בכמון, מלח, צ'ילי, קורט סוכר ושום אם רוצים.","מוסיפים מיץ לימון ושמן זית ומערבבים.","פטרוזיליה מעל, מנוחה 15 דקות ומגישים בטמפרטורת החדר."],"tasteReason":"סלק רך בכמון, לימון ושמן זית, חמוץ ופיקנטי קלות. פרווה.","tasteStars":4,"tips":["כמון ולימון מאזנים את מתיקות הסלק בלי להסתיר אותה.","סלק בינוני מתבשל אחיד יותר מגדול. בודקים בסכין, לא בשעון.","הצבע נדבק לקרש: חותכים על צלחת או קרש כהה."],"title":"סלק בכמון ולימון","twists":[{"adaptation":"לאבי: בלי שום תוספת חלבית, שמן כמון חם מהמאגר, לימון וצ'ילי, סלק חם או פושר סופג הכי טוב.","chef":"יוטם אוטולנגי","id":"beet-cumin-oil","qtyAmount":0.5,"qtyItem":"כמון, מחומם בשמן","qtyUnit":"כפית","reason":"תבלין מחומם בשמן נותן פי כמה טעם מתבלין יבש.","stockAlt":"אין זרעי כמון? כמון טחון מהמאגר, חימום קצר יותר.","technique":"סלק צלוי שלם בקליפתו, ואז שמן כמון חם: מחממים זרעי כמון בשמן זית כ-3 דקות עד שהם מתחילים לקפוץ, ושופכים חם על הסלק עם לימון כבוש ולימון טרי. השמן החם פותח את טעם הכמון.","timing":"שמן כמון חם על סלק פושר, לא קר.","url":"https://www.loveandoliveoil.com/2019/06/cumin-spiced-beet-salad-yogurt-preserved-lemon.html"},{"adaptation":"סלק שלם בנינג'ה צלייה 200 מעלות עד רך, קילוף בידיים, חיתוך ותיבול חם.","chef":null,"id":"beet-skin-on","qtyAmount":1,"qtyItem":"בינוני, שלם בקליפה","qtyUnit":"סלק","reason":"צבע וטעם נשארים בתוך הסלק.","stockAlt":"אין סלק טרי? סלק מבושל כשר מהחנות, לבדוק הכשר, לחמם לפני תיבול.","technique":"בישול או צלייה של סלק שלם בקליפה, קילוף אחרי. הקליפה שומרת צבע ומונעת דימום למים.","timing":"קילוף רק אחרי הבישול.","url":null}],"upgrade":[{"name":"סומק","note":"חצי כפית מעל לחמיצות ורודה. עד אז לימון מהמאגר."}],"videoTitle":null,"videoUrl":null},{"brief":["בישול קצר 7 דקות וייבוש.","צ'רמולה: כוסברה, לימון, כמון.","חצי צ'רמולה על תפוחי האדמה.","טיגון באוויר 200 מעלות, 20 עד 25 דקות.","שאר הצ'רמולה טרייה בסוף."],"category":"תוספת","heatLevel":2,"id":23,"imageKey":"chermoula-potatoes","ingredients":[{"amount":"900 גרם","name":"תפוחי אדמה לפלחים עם קליפה","optional":false,"stock":"תפוחי אדמה","substitute":null},{"amount":"חצי כוס","name":"כוסברה טרייה קצוצה","optional":false,"stock":null,"substitute":null},{"amount":"מיץ מלימון שלם וגרידה מחצי","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"3 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"כפית","name":"כמון","optional":false,"stock":"כמון","substitute":null},{"amount":"כפית","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"חצי כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"כפית","name":"מלח עם עשבי תיבול","optional":false,"stock":"מלח עם עשבי תיבול","substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: חצי מהצ'רמולה לפני הצלייה וחצי טרייה בסוף. ככה יש גם קרמל וגם רעננות.","minutes":40,"ninja":{"accessory":"סלסלת טיגון באוויר","note":"שכבה אחת לפריכות. בישול מוקדם קצר נותן פנים רך בלי לייבש.","program":"טיגון באוויר","temp":"200 מעלות","time":"20 עד 25 דקות"},"section":"ninja","servings":4,"sideDish":null,"slug":"chermoula-potatoes","sourceName":null,"sourceUrl":null,"steps":["מבשלים פלחי תפוחי אדמה במים מומלחים 7 דקות, מסננים ומייבשים היטב.","מערבבים צ'רמולה: כוסברה, שמן זית, מיץ וגרידת לימון, כמון, פפריקה, צ'ילי, מלח ושום אם רוצים.","מערבבים תפוחי אדמה עם חצי מהצ'רמולה.","טיגון באוויר 200 מעלות, 20 עד 25 דקות, מנערים פעמיים, עד פריכות ורכות בפנים.","מערבבים חם עם שאר הצ'רמולה הטרייה ומגישים מיד."],"tasteReason":"תפוחי אדמה פריכים בצ'רמולה של כוסברה, כמון ולימון. פרווה, ליד דג או עוף.","tasteStars":5,"tips":["הבישול המוקדם הקצר הוא ההבדל בין פלח יבש לפלח רך בפנים ופריך בחוץ.","צ'רמולה טרייה בסוף שומרת על צבע ירוק וטעם לימוני חי.","מתאים ליד דניס בצ'רמולה וגם ליד פרגיות, כי הוא פרווה."],"title":"תפוחי אדמה בצ'רמולה","twists":[{"adaptation":"לאבי: צ'רמולה מכוסברה, כמון, פפריקה וצ'ילי מהמאגר, חצי בבישול וחצי טרייה בסוף עם לימון. שום רק מעט וכאופציה.","chef":"נדה כיפא","id":"chermoula-potatoes-sauce","qtyAmount":1,"qtyItem":"צ'רמולה, חצי בהתחלה חצי בסוף","qtyUnit":"כף","reason":"צ'רמולה מבושלת נותנת עומק, טרייה נותנת ריח.","stockAlt":"אין כוסברה? פטרוזיליה מהמאגר, טעם שונה אבל עובד.","technique":"בטטה משרמלה מרוקאית: קוביות תפוחי אדמה מתבשלות בתוך רוטב צ'רמולה עם מעט מים, חצי מהצ'רמולה בהתחלה וחצי בסוף, עד שהרוטב מצטמצם ונצמד. התפוחים שותים את הטעם פנימה.","timing":"חצי טרייה רק אחרי כיבוי האש.","url":"https://tasteofmaroc.com/moroccan-potato-salad-with-chermoula/"},{"adaptation":"ניעור עדין כל כמה דקות, רוטב מצטמצם ונצמד.","chef":null,"id":"chermoula-potatoes-shake","qtyAmount":0.5,"qtyItem":"מים בתחילת הבישול","qtyUnit":"כוס","reason":"מעט נוזל שמצטמצם נותן ציפוי, הרבה נוזל נותן מרק.","stockAlt":"אין זמן לצמצום? להגיש עם הרוטב כמו שהוא, על אורז.","technique":"לנער את הסיר במקום לערבב בכף. קוביות רכות מתפרקות מערבוב, ניעור מצפה בלי לשבור.","timing":"מים רק עד חצי גובה הקוביות.","url":null}],"upgrade":[{"name":"ליים","note":"במקום חלק מהלימון בצ'רמולה. עד אז לימון מהמאגר."}],"videoTitle":null,"videoUrl":null},{"brief":["פלפל מטוגן, אורז מטוגן דקה.","פפריקה, כורכום, כמון, צ'ילי.","עגבניות, חומוס, מים רותחים.","אש קטנה מכוסה, 18 דקות.","מנוחה 10 דקות, לימון ופטרוזיליה."],"category":"אורז","heatLevel":1,"id":24,"imageKey":"spanish-rice","ingredients":[{"amount":"2 כוסות","name":"אורז בסמטי או פרסי שטוף","optional":false,"stock":null,"substitute":null},{"amount":"400 גרם, קופסה אחת","name":"חומוס מבושל מסונן","optional":false,"stock":null,"substitute":null},{"amount":"1","name":"פלפל אדום לקוביות","optional":false,"stock":null,"substitute":null},{"amount":"2","name":"עגבניות קצוצות","optional":false,"stock":"עגבניות","substitute":null},{"amount":"3 כפות","name":"שמן זית","optional":false,"stock":"שמן זית","substitute":null},{"amount":"כף","name":"פפריקה מתוקה בשמן","optional":false,"stock":"פפריקה מתוקה בשמן","substitute":null},{"amount":"כפית","name":"כורכום","optional":false,"stock":"כורכום","substitute":null},{"amount":"חצי כפית","name":"כמון","optional":false,"stock":"כמון","substitute":null},{"amount":"חצי כפית","name":"צ'ילי מקסיקני גרוס","optional":false,"stock":"צ'ילי מקסיקני גרוס","substitute":null},{"amount":"כפית וחצי","name":"מלח","optional":false,"stock":"מלח","substitute":null},{"amount":"3 כוסות","name":"מים רותחים","optional":false,"stock":null,"substitute":null},{"amount":"חצי, להגשה","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"רבע כוס","name":"פטרוזיליה קצוצה","optional":false,"stock":null,"substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: טיגון האורז בשמן עם הפפריקה לפני המים צובע כל גרגר ומונע הדבקה, בלי אבקת מרק.","minutes":45,"ninja":null,"section":"regular","servings":4,"sideDish":null,"slug":"spanish-rice","sourceName":"בהשראת אורז ספרדי יהודי עם חומוס, בעיבוד אישי","sourceUrl":"https://kitchen2mytable.com/view_recipe_data.php?id=21325","steps":["מחממים שמן זית בסיר רחב ומטגנים פלפל אדום 4 דקות.","מוסיפים אורז שטוף ומטגנים דקה עד שקיפות קלה.","מוסיפים פפריקה, כורכום, כמון, צ'ילי ושום אם רוצים, מערבבים 30 שניות.","מוסיפים עגבניות, חומוס, מים רותחים ומלח. מביאים לרתיחה.","מנמיכים לאש קטנה, מכסים ומבשלים 18 דקות בלי לפתוח.","מכבים, מחכים 10 דקות, מפרידים במזלג, פטרוזיליה ולימון מעל."],"tasteReason":"אורז זהוב עם חומוס, פפריקה וכורכום, בסגנון ספרדי יהודי. פרווה ומשביע.","tasteStars":5,"tips":["בלי אבקת מרק עוף האורז נשאר פרווה ומתאים גם ליד דג.","חומוס מקופסה: שוטפים ומסננים, ובודקים הכשר על האריזה.","המנוחה בסוף חשובה כמו הבישול: לא מדלגים עליה."],"title":"אורז ספרדי יהודי עם חומוס ופפריקה","twists":[{"adaptation":"לאבי: פפריקה מתוקה בשמן מהמאגר לרגע בשמן, אורז וחומוס, צלייה בנינג'ה 200 מעלות בכלי שטוח, לימון וצ'ילי בסוף. פרווה, בלי אבקת מרק עוף.","chef":"קלאודיה רודן","id":"spanish-rice-paprika","qtyAmount":0.5,"qtyItem":"פפריקה מתוקה בשמן, לרגע בשמן","qtyUnit":"כפית","reason":"פפריקה נותנת צבע ומתיקות, שרופה נותנת מרירות.","stockAlt":"אין חומוס מבושל? חומוס כשר מקופסה, לבדוק הכשר, שטוף ומסונן.","technique":"אורז אפוי ספרדי עם חומוס: פפריקה מתוקה נכנסת לשמן רק לרגע ולא נצרבת, כי פפריקה שרופה מרה. האורז נאפה בתנור חם בכלי רחב ושטוח, והחומוס מבושל מראש עד רך.","timing":"פפריקה שניות בשמן, לא דקות.","url":"https://thehappyfoodie.co.uk/recipes/baked-rice-with-currants-and-chickpeas-arroz-al-horno-con-pasas-y-garbanzos/"},{"adaptation":"תבנית שטוחה בנינג'ה, לא לערבב באמצע האפייה.","chef":null,"id":"spanish-rice-wide-pan","qtyAmount":0.5,"qtyItem":"אורז יבש בשכבה דקה","qtyUnit":"כוס","reason":"אידוי אחיד הוא סוד האורז הספרדי.","stockAlt":"אין כלי שטוח? סיר רחב עם מכסה.","technique":"כלי רחב ושטוח, שכבת אורז דקה. שכבה עבה מתבשלת לא אחיד, דקה נותנת גרגרים נפרדים וקצוות פריכים.","timing":"בלי ערבוב מהרגע שנכנס לתנור.","url":null}],"upgrade":[{"name":"פפריקה מעושנת","note":"חצי כפית במקום חלק מהפפריקה המתוקה. עד אז פפריקה בשמן מהמאגר."}],"videoTitle":null,"videoUrl":null},{"brief":["קשיו קלוי בנפרד, לצד.","מחבת חמה מאוד, שמן.","ירקות מוקפצים, נשארים פריכים.","סויה וטריאקי על הדפנות.","לימון וקשיו מעל, הגשה מיד."],"category":"תוספת","heatLevel":2,"id":25,"imageKey":"cashew-stirfry","ingredients":[{"amount":"120 גרם","name":"קשיו טבעי","optional":false,"stock":null,"substitute":null},{"amount":"300 גרם","name":"ברוקולי לפרחים קטנים","optional":false,"stock":null,"substitute":null},{"amount":"2","name":"פלפלים אדום וירוק לרצועות","optional":false,"stock":null,"substitute":null},{"amount":"2","name":"גזר לגפרורים","optional":false,"stock":null,"substitute":null},{"amount":"200 גרם","name":"פטריות פרוסות","optional":false,"stock":null,"substitute":null},{"amount":"3 כפות","name":"רוטב סויה","optional":false,"stock":"רוטב סויה","substitute":null},{"amount":"2 כפות","name":"רוטב טריאקי","optional":false,"stock":"רוטב טריאקי","substitute":null},{"amount":"1 פרוס","name":"צ'ילי אדום טרי","optional":false,"stock":"צ'ילי אדום טרי","substitute":null},{"amount":"מיץ מחצי לימון","name":"לימון","optional":false,"stock":"לימונים","substitute":null},{"amount":"כפית","name":"סוכר","optional":false,"stock":"סוכר","substitute":null},{"amount":"2 כפות","name":"שמן רגיל","optional":false,"stock":"שמן רגיל","substitute":null},{"amount":"שן אחת כתושה","name":"שום","optional":true,"stock":"שום","substitute":null}],"isCustom":false,"kosherType":"pareve","learnedTip":"מה למדתי היום: קשיו קולים בנפרד ומוסיפים בסוף. ברוטב הוא מתרכך, מעל הוא נשאר פריך.","minutes":25,"ninja":null,"section":"regular","servings":3,"sideDish":"אורז מתובל או אורז מוקפץ מתחת, שסופגים את הרוטב. שים לב: אורז מתובל עם אבקת מרק עוף הוא בשרי.","slug":"cashew-stirfry","sourceName":null,"sourceUrl":null,"steps":["קולים קשיו במחבת יבשה על אש בינונית 3 עד 4 דקות עד זהוב. מוציאים לצד.","מחממים ווק או מחבת גדולה על אש גבוהה עם שמן.","מקפיצים גזר וברוקולי 3 דקות, מוסיפים פלפלים ופטריות ומקפיצים עוד 3 דקות עד פריכות.","מוסיפים צ'ילי ושום אם רוצים, חצי דקה.","סויה, טריאקי וסוכר מסביב לדפנות המחבת, מערבבים דקה עד ציפוי מבריק.","מכבים, מיץ לימון וקשיו קלוי מעל. מגישים מיד על אורז."],"tasteReason":"ירקות מוקפצים עם קשיו קלוי, סויה, טריאקי ולימון. חריף קצת, פרווה.","tasteStars":5,"tips":["אש גבוהה וזמן קצר: ירקות מוקפצים צריכים להישאר פריכים וצבעוניים.","מתוק מטריאקי וסוכר, מלוח מסויה, חמוץ מלימון, חריף מצ'ילי טרי.","קשיו קנוי: בדוק הכשר על האריזה ושמור סגור כדי שיישאר פריך."],"title":"מוקפץ קשיו פיקנטי","twists":[{"adaptation":"לאבי: בלי שום רוטב מוכן אחר, סויה, טריאקי, לימון וצ'ילי מהמאגר, קשיו קלוי בנפרד ונכנס בסוף כדי להישאר פריך. נינג'ה מחבת בחום גבוה.","chef":"גרייס יאנג","id":"cashew-hot-wok","qtyAmount":1,"qtyItem":"קשיו, קלוי ונכנס בסוף","qtyUnit":"כף","reason":"אגוז במוקפץ רטוב מאבד פריכות, בסוף הוא נשאר קראנצ'י.","stockAlt":"אין קשיו? בוטנים כשרים מהחנות, לבדוק הכשר, קלויים באותה דרך.","technique":"מוקפץ נכון: הכל חתוך ומוכן מראש, מחבת חמה עד שטיפת מים מתאדה בשנייה, שמן, חלבון בשכבה אחת בלי לגעת דקה כדי להיצרב, ירקות, ורוטב רק בסוף לדקה. ככה הכל נחרך קלות ולא מתבשל באדים.","timing":"קשיו בדקה האחרונה בלבד.","url":"https://www.foodandwine.com/the-best-way-to-stir-fry-11944276"},{"adaptation":"לייבש ירקות מהמאגר בנייר, לחתוך אחיד, לטגן בכמויות קטנות.","chef":null,"id":"cashew-dry-veg","qtyAmount":1,"qtyItem":"שמן רגיל, מחבת חמה מאוד","qtyUnit":"כף","reason":"מוקפץ הוא דקות, אין זמן לחתוך באמצע.","stockAlt":"אין ירקות טריים? ירקות קפואים כשרים, לבדוק הכשר, מופשרים ומיובשים.","technique":"ירקות יבשים לפני המחבת. מים על ירקות מורידים חום והמוקפץ מתאדה.","timing":"הכל מוכן ליד המחבת לפני שמתחילים.","url":null}],"upgrade":[{"name":"שמן שומשום","note":"כפית בסוף, לא בבישול, לניחוח. עד אז טריאקי מהמאגר."},{"name":"ג'ינג'ר טרי","note":"כפית מגוררת עם הירקות. עד אז צ'ילי טרי מהמאגר."}],"videoTitle":null,"videoUrl":null}],"shopping":[{"checked":false,"id":4,"name":"מים רותחים - 3 כוסות","recipeTitle":"אורז מתובל"},{"checked":false,"id":3,"name":"אורז בסמטי או פרסי - 2 כוסות, שטוף","recipeTitle":"אורז מתובל"},{"checked":false,"id":2,"name":"דניס","recipeTitle":null}],"store":[{"count":9,"initial":true,"name":"פפריקה מעושנת","recipes":["סטייק בגריל","כנפיים בטיגון באוויר","קציצות בקר צלויות","תפוחי אדמה פיקנטיים","פתיתים פיקנטיים בעגבניות","מטבוחה","קציצות בקר מרוקאיות ברוטב פלפלים","טקטוקה מפלפלים ועגבניות","אורז ספרדי יהודי עם חומוס ופפריקה"]},{"count":9,"initial":true,"name":"סומק","recipes":["סלמון צ'ילי לימון","דג לבן צלוי","ירקות בגריל","ספגטי חריף בשמן זית","סלט מרוקאי","דניס בצ'רמולה עם זיתים ולימון כבוש","פרגיות פיקנטיות בלימון","סלט גזר מרוקאי","סלק בכמון ולימון"]},{"count":5,"initial":true,"name":"ג'ינג'ר טרי","recipes":["פרגיות תאילנדיות","אורז מתובל","אורז מוקפץ","מקרוני מוקפץ אסייתי","מוקפץ קשיו פיקנטי"]},{"count":5,"initial":true,"name":"ליים","recipes":["פרגיות תאילנדיות","סלמון צ'ילי לימון","סלט מרוקאי","פרגיות פיקנטיות בלימון","תפוחי אדמה בצ'רמולה"]},{"count":3,"initial":true,"name":"שמן שומשום","recipes":["אורז מוקפץ","מקרוני מוקפץ אסייתי","מוקפץ קשיו פיקנטי"]},{"count":3,"initial":true,"name":"זעתר","recipes":["קציצות בקר צלויות","ירקות בגריל","תפוחי אדמה פיקנטיים"]}]};
+var STORE_KEY = "avi-kitchen-public-v1";
+function clone(o){return JSON.parse(JSON.stringify(o));}
+var state;
+try{
+  var saved = localStorage.getItem(STORE_KEY);
+  state = saved ? JSON.parse(saved) : clone(SEED);
+  if(!state.recipes || !state.recipes.length) state = clone(SEED);
+}catch(e){ state = clone(SEED); }
+if(!state.favorites) state.favorites=[];
+if(!state.feedback) state.feedback=[];
+if(!state.shopping) state.shopping=[];
+if(!state.inventory) state.inventory=[];
+if(!state.store) state.store=[];
+if(!state.equipment) state.equipment=clone(SEED.equipment||[]);
+if(!state.cookSession) state.cookSession=null;
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+save();
+var ui = {view:"home", recipeId:null, servings:null, heat:null, mode:"chat", mineTab:"inventory",
+  search:"", category:"הכל", chat:[], currentId:null, mods:[], lastMissing:[], cookAsk:"",
+  timer:{left:0,total:0,running:false,handle:null}, checkedIng:{}};
+var app = document.getElementById("app");
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function recipe(id){return state.recipes.find(function(r){return r.id===id;});}
+function kosherLabel(k){return k==="meaty"?"בשרי":k==="fish"?"דג":k==="dairy"?"חלבי":"פרווה";}
+function heatLabel(h){return ["בלי חריף","פיקנטי עדין","פיקנטי","חריף"][Math.min(3,Math.max(0,h||0))];}
+function imgSrc(r){return "assets/"+r.imageKey+".jpg";}
+function invByName(name){
+  if(!name) return null;
+  var n = name.trim();
+  return state.inventory.find(function(i){return i.name.trim()===n;}) || null;
+}
+function ingStatus(ing){
+  var inv = ing.stock ? invByName(ing.stock) : null;
+  if(inv) return inv.inStock ? {cls:"have",label:"יש בבית"} : {cls:"out",label:"נגמר"};
+  return {cls:"miss",label:"לא במאגר"};
+}
+function missingOf(r){
+  return r.ingredients.filter(function(ing){
+    if(ing.optional) return false;
+    var s = ingStatus(ing);
+    return s.cls!=="have";
+  });
+}
+function isFav(id){return state.favorites.some(function(f){return (f.recipeId||f.id)===id;});}
+function toggleFav(id){
+  if(isFav(id)) state.favorites = state.favorites.filter(function(f){return (f.recipeId||f.id)!==id;});
+  else state.favorites.push({recipeId:id,notes:"",rating:0});
+  save(); render();
+}
+function scaleAmount(amount, factor){
+  if(!factor || factor===1) return amount;
+  return amount.replace(/(\d+(?:\.\d+)?(?:\/\d+)?)/, function(m){
+    var v = m.indexOf("/")>-1 ? parseFloat(m.split("/")[0])/parseFloat(m.split("/")[1]) : parseFloat(m);
+    var out = Math.round(v*factor*10)/10;
+    return String(out).replace(/\.0$/,"");
+  });
+}
+function setView(v){ ui.view=v; ui.recipeId=null; window.scrollTo(0,0); render(); }
+document.getElementById("bottomnav").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-view]"); if(b) setView(b.dataset.view);
+});
+function navState(){
+  document.querySelectorAll("#bottomnav button").forEach(function(b){
+    var v=b.dataset.view;
+    b.classList.toggle("on", ui.view===v || (v==="recipes"&&(ui.view==="detail"||ui.view==="cook")));
+  });
+}
+/* ===== שיחה חופשית בעברית ===== */
+var BANNED = ["חרדל","מיונז","שמנת","בצל מוקרם","קישוא","חציל מבושל","חצילים מבושלים","כרוב מבושל","שרימפס","פירות ים","חזיר","בייקון","גבינה עם בשר","בשר עם גבינה"];
+var NUMWORDS = {"אחד":1,"אחת":1,"שניים":2,"שתיים":2,"שני":2,"שלושה":3,"שלוש":3,"ארבעה":4,"ארבע":4,"חמישה":5,"חמש":5,"שישה":6,"שש":6,"שבעה":7,"שמונה":8};
+function parseNum(text, patterns){
+  for(var i=0;i<patterns.length;i++){
+    var m=text.match(patterns[i]);
+    if(m){ var v=parseInt(m[1],10); if(!isNaN(v)) return v; if(NUMWORDS[m[1]]) return NUMWORDS[m[1]]; }
+  }
+  return null;
+}
+function parseRequest(text){
+  var t=text||"";
+  var minutes=parseNum(t,[/(\d+)\s*(?:דקות|דקה|דק')/,/בעשר דקות/,/תוך\s*(\d+)/]);
+  if(/בעשר דקות|10 דקות/.test(t)) minutes=10;
+  if(/רבע שעה/.test(t)) minutes=15;
+  if(/חצי שעה/.test(t)) minutes=30;
+  if(/שעה/.test(t)&&!/חצי שעה/.test(t)&&minutes==null) minutes=60;
+  var servings=parseNum(t,[/ל-?(\d+)\s*(?:סועדים|אנשים|איש)/,/(\d+)\s*(?:סועדים|אנשים)/,/ל(אחד|אחת|שניים|שתיים|שלושה|שלוש|ארבעה|ארבע|חמישה|חמש|שישה|שש)\b/]);
+  var budget=parseNum(t,[/(\d+)\s*(?:שקל|ש"ח|₪)/,/תקציב\s*(\d+)/]);
+  var heat=null;
+  if(/לא חריף|בלי חריף|עדין/.test(t)) heat=0;
+  else if(/חריף מאוד|חריף חריף/.test(t)) heat=3;
+  else if(/חריף|פיקנטי/.test(t)) heat=2;
+  var equip=null;
+  if(/נינג/.test(t)) equip="ninja";
+  else if(/תנור/.test(t)) equip="oven";
+  else if(/גז|מחבת|סיר/.test(t)) equip="gas";
+  return {minutes:minutes,servings:servings,budget:budget,heat:heat,equip:equip};
+}
+var KEYWORDS = [
+  [/ספגטי|פסטה/,["ספגטי","פסטה"]],[/מקרוני/,["מקרוני"]],[/פתיתים/,["פתיתים"]],
+  [/סטייק|אנטריקוט|סינטה/,["סטייק","בקר"]],[/פרגיות|עוף/,["פרגיות","עוף"]],
+  [/כנפיים/,["כנפיים"]],[/סלמון/,["סלמון"]],[/דניס/,["דניס"]],[/דג/,["דג","סלמון","דניס"]],
+  [/קציצות/,["קציצות"]],[/אורז/,["אורז"]],[/מטבוחה/,["מטבוחה"]],[/סלט/,["סלט","מטבוחה","טקטוקה"]],
+  [/תפוחי אדמה|תפו"א/,["תפוחי אדמה"]],[/ירקות/,["ירקות"]],[/קשיו|מוקפץ/,["מוקפץ","קשיו"]],
+  [/מרוקאי|מרוקאית/,["מרוקאי","מרוקאית","מטבוחה","טקטוקה","צ'רמולה"]],[/ספרדי/,["ספרדי"]],
+  [/לימון/,["לימון"]],[/צ'רמולה|שרמולה/,["צ'רמולה"]]
+];
+function scoreRecipe(r,text,req){
+  var score=0;
+  KEYWORDS.forEach(function(pair){
+    if(pair[0].test(text)){
+      pair[1].forEach(function(k){
+        if(r.title.indexOf(k)>-1) score+=30;
+        else if(r.category.indexOf(k)>-1) score+=12;
+      });
+    }
+  });
+  r.ingredients.forEach(function(ing){
+    if(ing.name.length>2 && text.indexOf(ing.name.split(" ")[0])>-1) score+=4;
+  });
+  if(req.minutes!=null){
+    if(r.minutes<=req.minutes) score+=18;
+    else score-=Math.min(25,(r.minutes-req.minutes));
+  }
+  if(req.heat!=null) score-=Math.abs((r.heatLevel||0)-req.heat)*6;
+  if(req.equip==="ninja") score+= r.ninja?14:-8;
+  if(req.equip && req.equip!=="ninja") score+= r.ninja?-4:8;
+  var miss=missingOf(r).length;
+  score+=Math.max(0,10-miss*2);
+  score+=(r.tasteStars||3);
+  if(isFav(r.id)) score+=5;
+  return score;
+}
+function recommend(text,excludeId){
+  var req=parseRequest(text);
+  var sorted=state.recipes.filter(function(r){return r.id!==excludeId;})
+    .map(function(r){return {r:r,s:scoreRecipe(r,text,req)};})
+    .sort(function(a,b){return b.s-a.s;});
+  return {best:sorted[0]?sorted[0].r:null, req:req, second:sorted[1]?sorted[1].r:null};
+}
+function recCardHtml(r,servings){
+  var miss=missingOf(r);
+  var serv=servings||r.servings;
+  return '<div class="rec"><img src="'+imgSrc(r)+'" alt="'+esc(r.title)+'">'+
+    '<h3>'+esc(r.title)+'</h3>'+
+    '<div class="meta">'+r.minutes+' דקות כולל · ל-'+serv+' סועדים · '+kosherLabel(r.kosherType)+' · '+heatLabel(r.heatLevel)+(r.ninja?' · נינג\'ה AG653IS':'')+'</div>'+
+    (r.tasteReason?'<p style="margin:8px 0">'+esc(r.tasteReason)+'</p>':'')+
+    '<p style="margin:8px 0">'+(miss.length? 'חסר בבית: '+esc(miss.map(function(i){return i.name;}).join(", ")) : 'כל המצרכים העיקריים יש בבית.')+'</p>'+
+    (ui.mods.length?'<p style="margin:8px 0"><b>שינויים למנה הזו:</b> '+esc(ui.mods.join(" · "))+'</p>':'')+
+    '<div class="row"><button class="primary" data-act="cook" data-id="'+r.id+'">בוא נבשל</button>'+
+    '<button data-act="open" data-id="'+r.id+'">מתכון מלא</button>'+
+    '<button class="ghost" data-act="another">הצעה אחרת</button></div></div>';
+}
+function botSay(html){ ui.chat.push({who:"bot",html:html}); }
+function userSay(text){ ui.chat.push({who:"user",html:esc(text)}); }
+function correctionReply(text){
+  var t=text, r=ui.currentId?recipe(ui.currentId):null;
+  var name=r?r.title:"המנה";
+  if(/סמיך/.test(t)) return "הרוטב סמיך מדי? מוסיפים מי בישול חמים בהדרגה, כף-שתיים בכל פעם, ומערבבים חזק. עוצרים כשהרוטב מצפה את "+name+" ולא נוזל. לא מוסיפים מים קרים.";
+  if(/דליל|מיימי|נוזלי/.test(t)) return "הרוטב דליל? ממשיכים לבשל דקה-שתיים בלי מכסה בחום בינוני-גבוה ולערבב, עד שהוא מצטמצם ומצפה. אם זה רוטב עגבניות, כף רסק עגבניות עוזרת.";
+  if(/מלוח/.test(t)) return "מלוח מדי? מוסיפים לימון סחוט ומעט מים חמים, או מגישים על אורז/פתיתים בלי מלח שיספגו. לא מוסיפים סוכר בכמות גדולה.";
+  if(/חריף מדי|חריף לי/.test(t)) return "חריף מדי? מיץ לימון ומעט שמן זית מרגיעים. מגישים עם אורז או סלט לימוני ליד. בפעם הבאה חצי כמות צ'ילי.";
+  if(/נשרף|שרוף/.test(t)) return "נשרף מעט? מעבירים מיד לכלי נקי בלי לגרד את התחתית, מוסיפים לימון וטועמים. אם מריר מאוד, עדיף להתחיל את הרוטב מחדש.";
+  if(/יבש/.test(t)) return "יצא יבש? נותנים מנוחה מכוסה 5 דקות, ואז מעט שמן זית ולימון מעל. בבשר ועוף, בפעם הבאה מורידים 2 דקות ובודקים במדחום.";
+  if(/לא מוכן|עוד לא מוכן|נא/.test(t)) return "עוד לא מוכן? ממשיכים 2-3 דקות ובודקים שוב. עוף מוכן ב-74 מעלות פנימי, דג כשהבשר מתפרק בלחיצה קלה.";
+  if(/תחליף|במקום/.test(t)){
+    var subs=[];
+    if(r) r.ingredients.forEach(function(i){if(i.substitute) subs.push(i.name+": "+i.substitute);});
+    return subs.length? "תחליפים מהמאגר ל"+name+":\n"+subs.join("\n") : "אין לימון? גרידת לימון ומעט חומץ. אין ליים או רוטב דגים? לימון וסויה נותנים חמוץ ומלוח מהמאגר. כתוב לי מה חסר בדיוק ואתאים.";
+  }
+  return null;
+}
+function handleChat(raw){
+  var text=(raw||"").trim(); if(!text) return;
+  userSay(text);
+  var banned=BANNED.find(function(b){return text.indexOf(b)>-1;});
+  if(banned && !/בלי|ללא|אל ת/.test(text)){
+    botSay("במטבח שלך לא מכניסים "+esc(banned)+". אשמח להציע מנה כשרה בלי זה - למשל עם לימון, צ'ילי ושמן זית. כתוב מה מתחשק לך.");
+    render(); return;
+  }
+  /* תיקונים למנה הנוכחית */
+  var changed=false, notes=[];
+  if(ui.currentId){
+    if(/בלי שום|ללא שום|תוריד.*שום/.test(text)){ ui.mods.push("בלי שום"); notes.push("הורדתי את השום מהמנה הזו בלבד. הפרופיל שלך לא השתנה."); changed=true; }
+    if(/תוסיף גבינה|עם גבינה|גבינה מעל/.test(text)){
+      var r0=recipe(ui.currentId);
+      if(r0 && r0.kosherType==="meaty"){ notes.push("זו מנה בשרית, אי אפשר להוסיף גבינה. אפשר לימון ופלפל שחור גרוס מעל במקום."); }
+      else { ui.mods.push("גבינה מגוררת 30 גרם לסועד מעל בהגשה"); notes.push("הוספתי גבינה מגוררת, 30 גרם לסועד, מעל בהגשה. המנה עכשיו חלבית - כלים חלביים או פרווה."); }
+      changed=true;
+    }
+    if(/אחת עדינה ואחת חריפה|חצי עדין|שתי גרסאות/.test(text)){ ui.mods.push("מחלקים לפני החריף: מנה עדינה ומנה חריפה"); notes.push("מחלקים את המנה לשניים לפני הוספת הצ'ילי: חלק אחד עדין, ולשני מוסיפים את כל החריף."); changed=true; }
+    if(/פחות חריף/.test(text)){ ui.mods.push("חצי כמות צ'ילי"); notes.push("הורדתי לחצי כמות צ'ילי במנה הזו."); changed=true; }
+    if(/יותר חריף/.test(text)){ ui.mods.push("עוד חצי כפית צ'ילי גרוס"); notes.push("הוספתי עוד חצי כפית צ'ילי גרוס. טועמים לפני שמוסיפים עוד."); changed=true; }
+    if(/בלי לימון/.test(text)){ ui.mods.push("בלי לימון"); notes.push("בלי לימון במנה הזו. אפשר פלפל שחור גרוס נדיב במקום."); changed=true; }
+  }
+  var rescue=correctionReply(text);
+  if(rescue && !changed){ botSay(esc(rescue).replace(/\n/g,"<br>")); render(); return; }
+  if(changed){
+    var r1=recipe(ui.currentId);
+    botSay(esc(notes.join(" "))+(r1?recCardHtml(r1,ui.servings):""));
+    render(); return;
+  }
+  if(ui.mode==="supermarket"){ supermarketReply(text); render(); return; }
+  if(ui.mode==="home"){ homeIngredientsReply(text); render(); return; }
+  if(/מה יש בבית/.test(text)){ ui.mode="home"; botSay("כתוב לי מה יש בבית, למשל: פרגיות, לימונים, תפוחי אדמה. אבחר מתכון רק ממה שיש ומהמאגר."); render(); return; }
+  if(/אני בסופר|בסופר/.test(text)){ ui.mode="supermarket"; botSay("מה אתה רוצה להכין, ולכמה סועדים? למשל: דניס בצ'רמולה ל-2. אשווה למלאי ואגיד מה לקנות. החיפוש לא משנה מלאי או קניות."); render(); return; }
+  if(/הפתע/.test(text)){
+    var pool=state.recipes.filter(function(r){return r.id!==ui.currentId;});
+    var pick=pool[Math.floor(Math.random()*pool.length)];
+    ui.currentId=pick.id; ui.mods=[]; ui.servings=pick.servings;
+    botSay("הפתעה מהספר שלך:"+recCardHtml(pick));
+    render(); return;
+  }
+  var res=recommend(text,null);
+  if(!res.best){ botSay("לא מצאתי התאמה בספר. נסה לכתוב מנה, זמן וטעם, למשל: דג פיקנטי ב-20 דקות."); render(); return; }
+  ui.currentId=res.best.id; ui.mods=[];
+  ui.servings=res.req.servings||res.best.servings;
+  var intro="";
+  if(res.req.minutes!=null && res.best.minutes>res.req.minutes){
+    intro="אי אפשר להבטיח "+res.req.minutes+" דקות מהתחלה. "+esc(res.best.title)+" לוקח כ-"+res.best.minutes+" דקות כולל"+(res.best.id===13?"; אם המים כבר רותחים, בערך 10 דקות":"")+". זו ההמלצה המהירה והטובה ביותר:";
+  } else if(res.req.minutes!=null){
+    intro="במסגרת "+res.req.minutes+" דקות, ההמלצה שלי:";
+  } else intro="ההמלצה שלי:";
+  if(res.req.budget!=null) intro+="\nלגבי תקציב "+res.req.budget+" ש\"ח: אין לי מחירים מאומתים, אז לא אמציא עלות. אראה בנפרד מה חסר לקנות.";
+  botSay(esc(intro).replace(/\n/g,"<br>")+recCardHtml(res.best,ui.servings));
+  render();
+}
+function homeIngredientsReply(text){
+  var words=text.split(/[,،\n]+/).map(function(s){return s.trim();}).filter(Boolean);
+  var scored=state.recipes.map(function(r){
+    var hit=0;
+    r.ingredients.forEach(function(ing){
+      words.forEach(function(w){
+        if(w.length>1 && (ing.name.indexOf(w)>-1 || w.indexOf(ing.name.split(" ")[0])>-1)) hit++;
+      });
+    });
+    return {r:r,hit:hit,miss:missingOf(r).length};
+  }).sort(function(a,b){return (b.hit-a.hit)||(a.miss-b.miss);});
+  var best=scored[0];
+  ui.mode="chat";
+  if(!best || best.hit===0){ botSay("לא זיהיתי התאמה ממה שכתבת. כתוב מצרכים בפסיקים, למשל: עגבניות, לימונים, ביצים."); return; }
+  ui.currentId=best.r.id; ui.mods=[]; ui.servings=best.r.servings;
+  botSay("ממה שיש בבית, הכי מתאים:"+recCardHtml(best.r));
+}
+function supermarketReply(text){
+  var res=recommend(text,null);
+  var r=res.best; if(!r){ botSay("לא מצאתי את המנה בספר. כתוב שם מנה, למשל: פרגיות בלימון ל-3."); return; }
+  ui.currentId=r.id; ui.mods=[]; ui.servings=res.req.servings||r.servings;
+  var miss=missingOf(r);
+  ui.lastMissing=miss.map(function(i){return {name:i.name+" - "+scaleAmount(i.amount,(ui.servings||r.servings)/r.servings),recipeTitle:r.title};});
+  var denisNote="";
+  var denis=invByName("דג דניס");
+  if(/דניס/.test(text) && denis && denis.inStock && denis.quantity==null)
+    denisNote="\nבמלאי רשום דג דניס בלי כמות וסוג. הוא שלם או פילה, וכמה יש? עד אז לא סימנתי אותו כחסר.";
+  var list=miss.length? miss.map(function(i){return "• "+i.name+" - "+scaleAmount(i.amount,(ui.servings||r.servings)/r.servings);}).join("\n") : "לא חסר כלום לפי המלאי.";
+  botSay(esc("ל"+r.title+" ל-"+ui.servings+" סועדים, לקנות:\n"+list+denisNote+"\nהחיפוש לא שינה מלאי או קניות.").replace(/\n/g,"<br>")+
+    (miss.length?'<div class="rec"><div class="row"><button class="primary" data-act="add-missing">הוסף חוסרים לקניות</button><button data-act="open" data-id="'+r.id+'">מתכון מלא</button></div></div>':recCardHtml(r,ui.servings)));
+  ui.mode="chat";
+}
+function addMissingToShopping(){
+  var added=0;
+  ui.lastMissing.forEach(function(item){
+    if(!state.shopping.some(function(s){return s.name===item.name;})){
+      state.shopping.push({id:Date.now()+added,name:item.name,recipeTitle:item.recipeTitle,checked:false}); added++;
+    }
+  });
+  save();
+  botSay(added? "הוספתי "+added+" פריטים לרשימת הקניות. המלאי לא השתנה." : "החוסרים כבר ברשימת הקניות.");
+  render();
+}
+
+/* ===== מסכים ===== */
+function chatHtml(){
+  if(!ui.chat.length){
+    ui.chat.push({who:"bot",html:"שלום אבי. כתוב מה מתחשק לך, למשל: ספגטי פיקנטי בעשר דקות, או דג בנינג'ה ל-2. אפשר גם ללחוץ על קיצור למטה."});
+  }
+  return '<div class="messages" id="messages">'+ui.chat.map(function(m){
+    return '<div class="msg '+m.who+'">'+m.html+'</div>';
+  }).join("")+'</div>'+
+  '<div class="chips">'+
+    ["ספגטי פיקנטי בעשר דקות","דג פיקנטי בנינג'ה ל-2","סלט מרוקאי","בלי שום ותוסיף גבינה","הרוטב סמיך מדי"].map(function(q){
+      return '<button class="chip" data-act="quick" data-q="'+esc(q)+'">'+esc(q)+'</button>';
+    }).join("")+
+  '</div>'+
+  '<form class="askbar" id="askform"><textarea id="askinput" rows="2" placeholder="כתוב או הכתב כאן..." aria-label="שאלה למטבח"></textarea>'+
+  '<button type="button" id="micbtn" aria-label="הכתבה קולית" title="הכתבה קולית">🎙</button>'+
+  '<button type="submit" class="primary">שלח</button></form>'+
+  '<p class="small-text">להכתבה באייפון אפשר גם ללחוץ על המיקרופון במקלדת.</p>';
+}
+function homeHtml(){
+  var cont=state.cookSession && recipe(state.cookSession.recipeId);
+  return '<section class="hero"><h1>אבי, מה מתחשק לך היום?</h1>'+
+  '<p>שיחה חופשית בעברית. המלצה אחת מיד, מתכון מפורט, ובישול בשתי לחיצות.</p></section>'+
+  '<section class="chat" aria-label="שיחה עם המטבח">'+chatHtml()+'</section>'+
+  '<div class="shortcuts">'+
+    '<button data-act="mode-home"><b>מה יש בבית</b><span>מתכון ממה שיש במקרר</span></button>'+
+    '<button data-act="mode-super"><b>אני בסופר</b><span>מה לקנות למנה</span></button>'+
+    '<button data-act="surprise"><b>הפתע אותי</b><span>מנה מהספר שלך</span></button>'+
+    (cont? '<button data-act="continue"><b>המשך בישול</b><span>'+esc(cont.title)+' · שלב '+((state.cookSession.stepIndex||0)+1)+'</span></button>'
+         : '<button data-act="go-recipes"><b>כל המתכונים</b><span>'+state.recipes.length+' מתכונים כשרים</span></button>')+
+  '</div>'+
+  '<section class="card"><h2>במטבח שלך עכשיו</h2><p class="meta" style="margin:8px 0">'+
+    state.inventory.filter(function(i){return i.inStock;}).length+' פריטים במלאי · '+
+    state.shopping.filter(function(s){return !s.checked;}).length+' בקניות · '+
+    state.favorites.length+' במועדפים</p>'+
+  '<div class="row"><button data-act="go-mine">מלאי וקניות</button><button data-act="go-recipes">לספר המתכונים</button></div></section>';
+}
+function categories(){
+  var cats=["הכל"];
+  state.recipes.forEach(function(r){ if(cats.indexOf(r.category)<0) cats.push(r.category); });
+  return cats;
+}
+function recipesHtml(){
+  var list=state.recipes.filter(function(r){
+    if(ui.category!=="הכל" && r.category!==ui.category) return false;
+    if(ui.search && (r.title+" "+r.category+" "+r.ingredients.map(function(i){return i.name;}).join(" ")).indexOf(ui.search)<0) return false;
+    return true;
+  });
+  return '<section class="hero"><h1>המתכונים שלי</h1><p>'+state.recipes.length+' מתכונים כשרים. בלי חרדל, מיונז, שמנת ופירות ים.</p></section>'+
+  '<input id="search" type="search" placeholder="חיפוש מתכון או מצרך..." value="'+esc(ui.search)+'" aria-label="חיפוש מתכונים">'+
+  '<details '+(ui.category!=="הכל"?"open":"")+'><summary>מסננים</summary><div class="chips">'+
+    categories().map(function(c){return '<button class="chip'+(ui.category===c?" on":"")+'" data-act="cat" data-c="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+
+  '</div></details>'+
+  (list.length? '<div class="grid">'+list.map(function(r){
+    return '<button class="recipe-card" data-act="open" data-id="'+r.id+'"><img src="'+imgSrc(r)+'" alt="'+esc(r.title)+'" loading="lazy">'+
+    '<div class="pad"><h3>'+esc(r.title)+(isFav(r.id)?' ♥':'')+'</h3>'+
+    '<div class="meta">'+r.minutes+' דקות · '+kosherLabel(r.kosherType)+' · '+heatLabel(r.heatLevel)+' · ל-'+r.servings+'</div>'+
+    '<div style="margin-top:8px"><span class="badge">'+esc(r.category)+'</span>'+
+    (missingOf(r).length? '<span class="badge miss">חסר '+missingOf(r).length+'</span>' : '<span class="badge have">יש הכול</span>')+
+    '</div></div></button>';
+  }).join("")+'</div>' : '<div class="card">לא נמצא מתכון. נסה מילה אחרת.</div>');
+}
+function detailHtml(r){
+  var serv=ui.servings||r.servings;
+  var factor=serv/r.servings;
+  var miss=missingOf(r);
+  ui.lastMissing=miss.map(function(i){return {name:i.name+" - "+scaleAmount(i.amount,factor),recipeTitle:r.title};});
+  return '<button class="ghost small" data-act="go-recipes">→ חזרה למתכונים</button>'+
+  '<section class="hero" style="margin-top:12px"><h1>'+esc(r.title)+'</h1>'+
+  '<p>'+r.minutes+' דקות כולל · '+kosherLabel(r.kosherType)+' · '+heatLabel(r.heatLevel)+(r.ninja?' · נינג\'ה AG653IS':'')+'</p></section>'+
+  '<img class="detail-img" src="'+imgSrc(r)+'" alt="'+esc(r.title)+'">'+
+  (ui.mods.length&&ui.currentId===r.id?'<div class="note" style="margin-top:12px"><b>שינויים למנה הזו:</b> '+esc(ui.mods.join(" · "))+'</div>':'')+
+  '<div class="card"><div class="row"><b>סועדים:</b>'+
+    '<button class="small" data-act="serv" data-d="-1" aria-label="פחות סועד">−</button><b style="font-size:1.3rem">'+serv+'</b>'+
+    '<button class="small" data-act="serv" data-d="1" aria-label="עוד סועד">+</button>'+
+    '<span class="grow"></span>'+
+    '<button class="small" data-act="fav" data-id="'+r.id+'">'+(isFav(r.id)?"♥ במועדפים":"♡ למועדפים")+'</button></div>'+
+  '<div class="row" style="margin-top:12px"><button class="primary grow" data-act="cook" data-id="'+r.id+'">בוא נבשל</button>'+
+  (miss.length?'<button data-act="add-missing-detail">הוסף חוסרים לקניות ('+miss.length+')</button>':'')+'</div></div>'+
+  '<section class="card"><h2>מצרכים ל-'+serv+' סועדים</h2><ul class="clean">'+
+    r.ingredients.map(function(ing){
+      var st=ingStatus(ing);
+      return '<li><span class="grow"><span class="qty">'+esc(scaleAmount(ing.amount,factor))+'</span> '+esc(ing.name)+(ing.optional?' <span class="meta">(אופציה, מעט)</span>':'')+
+      (ing.substitute?'<br><span class="small-text">'+esc(ing.substitute)+'</span>':'')+'</span>'+
+      '<span class="badge '+st.cls+'">'+st.label+'</span></li>';
+    }).join("")+'</ul></section>'+
+  (r.ninja?'<section class="card"><h2>הפעלת נינג\'ה AG653IS</h2><p style="line-height:1.6;margin:8px 0">'+
+    esc(r.ninja.program)+' · '+esc(r.ninja.temp)+' · '+esc(r.ninja.time)+'<br>אביזר: '+esc(r.ninja.accessory)+
+    (r.ninja.note?'<br>'+esc(r.ninja.note):'')+'</p></section>':'')+
+  '<section class="card"><h2>שלבים</h2><ol style="line-height:1.7;padding-inline-start:22px;margin:10px 0">'+
+    r.steps.map(function(s){return '<li style="margin:8px 0">'+esc(s)+'</li>';}).join("")+'</ol></section>'+
+  (r.sideDish?'<section class="card"><h2>תוספת פיקנטית</h2><p style="margin:8px 0;line-height:1.6">'+esc(typeof r.sideDish==="string"?r.sideDish:(r.sideDish.title||""))+'</p></section>':'')+
+  '<details class="card"><summary>טיפי שף והטוויסט של השף</summary>'+
+    (r.tips&&r.tips.length?'<ul style="line-height:1.7">'+r.tips.map(function(t){return '<li>'+esc(t)+'</li>';}).join("")+'</ul>':'')+
+    (r.twists||[]).map(function(tw){
+      return '<p style="line-height:1.6"><b>'+esc(tw.chef||"טוויסט")+'.</b> '+esc(tw.technique||"")+'<br>'+esc(tw.adaptation||"")+
+      (tw.url?' <a href="'+esc(tw.url)+'" target="_blank" rel="noopener">מקור</a>':'')+'</p>';
+    }).join("")+
+    (r.learnedTip?'<p style="line-height:1.6">'+esc(r.learnedTip)+'</p>':'')+
+    (r.upgrade&&r.upgrade.length?'<p><b>תבלין לשדרוג:</b> '+r.upgrade.map(function(u){return esc(u.name)+" - "+esc(u.note||"");}).join("; ")+'</p>':'')+
+  '</details>'+
+  (r.videoUrl?'<section class="card"><a href="'+esc(r.videoUrl)+'" target="_blank" rel="noopener">סרטון בעברית: '+esc(r.videoTitle||r.title)+'</a></section>'
+             :'<p class="small-text">לא נמצא סרטון עברית מאומת למתכון הזה, לכן לא המצאתי קישור.</p>')+
+  '<section class="card"><h2>איך יצא?</h2><div class="row">'+
+    '<button data-act="feedback" data-v="מעולה">מעולה</button><button data-act="feedback" data-v="בסדר">בסדר</button>'+
+    '<button data-act="feedback" data-v="צריך תיקון">צריך תיקון</button></div>'+
+  '<p class="small-text" id="feedback-note"></p></section>';
+}
+function cookHtml(r){
+  var sess=state.cookSession||{recipeId:r.id,stepIndex:0,servings:ui.servings||r.servings,heat:r.heatLevel};
+  var idx=Math.min(sess.stepIndex||0,r.steps.length-1);
+  var step=r.steps[idx];
+  var mins=step.match(/(\d+)\s*(?:דקות|דקה)/);
+  return '<button class="ghost small" data-act="open" data-id="'+r.id+'">→ למתכון המלא</button>'+
+  '<section class="hero" style="margin-top:12px"><h1>'+esc(r.title)+'</h1>'+
+  '<p>שלב '+(idx+1)+' מתוך '+r.steps.length+' · ל-'+(sess.servings||r.servings)+' סועדים</p></section>'+
+  '<div class="progress"><i style="width:'+Math.round((idx+1)/r.steps.length*100)+'%"></i></div>'+
+  (ui.mods.length?'<div class="note"><b>שינויים למנה:</b> '+esc(ui.mods.join(" · "))+'</div>':'')+
+  '<section class="stepbox"><div class="steptext">'+esc(step)+'</div>'+
+  '<details><summary>מצרכים לשלב הזה</summary><ul class="clean">'+
+    r.ingredients.map(function(ing){
+      return '<li><span class="grow"><span class="qty">'+esc(scaleAmount(ing.amount,(sess.servings||r.servings)/r.servings))+'</span> '+esc(ing.name)+'</span></li>';
+    }).join("")+'</ul></details>'+
+  '<div class="timer" id="timer">'+fmtTimer(ui.timer.left)+'</div>'+
+  '<div class="row" style="justify-content:center;margin:10px 0">'+
+    (mins?'<button data-act="timer-set" data-m="'+mins[1]+'">טיימר '+mins[1]+' דקות</button>':'')+
+    '<button data-act="timer-set" data-m="5">5 דקות</button><button data-act="timer-set" data-m="10">10 דקות</button>'+
+    '<button class="primary" data-act="timer-toggle">'+(ui.timer.running?"השהה":"התחל")+'</button>'+
+    '<button class="ghost" data-act="timer-reset">איפוס</button></div>'+
+  '<div class="row" style="margin-top:16px">'+
+    '<button data-act="step" data-d="-1" '+(idx===0?"disabled":"")+'>הקודם</button>'+
+    (idx<r.steps.length-1
+      ? '<button class="primary grow" data-act="step" data-d="1">מוכן, הבא</button>'
+      : '<button class="primary grow" data-act="finish">סיימתי, בתיאבון</button>')+
+  '</div></section>'+
+  '<section class="card"><h2>שאלה באמצע בישול</h2>'+
+  '<form class="askbar" id="cookform"><textarea id="cookinput" rows="2" placeholder="למשל: הרוטב סמיך מדי" aria-label="שאלה באמצע בישול"></textarea>'+
+  '<button type="submit" class="primary">שאל</button></form>'+
+  '<div id="cook-answer" style="margin-top:10px;line-height:1.6">'+esc(ui.cookAsk||"")+'</div></section>';
+}
+function fmtTimer(sec){
+  var m=Math.floor(sec/60), s=sec%60;
+  return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+}
+var LOCATIONS={fridge:"מקרר",freezer:"מקפיא",pantry:"מזווה",spices:"תבלינים"};
+function mineHtml(){
+  var tabs=[["inventory","מלאי"],["shopping","קניות"],["favorites","מועדפים"],["store","חנות תבלינים"],["settings","הגדרות ועזרה"]];
+  var head='<section class="hero"><h1>המטבח שלי</h1><p>מלאי, קניות, מועדפים והגדרות. נשמר במכשיר הזה.</p></section>'+
+  '<div class="seg">'+tabs.map(function(t){
+    return '<button class="'+(ui.mineTab===t[0]?"on":"")+'" data-act="mine-tab" data-t="'+t[0]+'">'+t[1]+'</button>';
+  }).join("")+'</div>';
+  if(ui.mineTab==="inventory"){
+    var groups={};
+    state.inventory.forEach(function(i){ (groups[i.location]=groups[i.location]||[]).push(i); });
+    return head+
+    '<form class="askbar" id="addinv"><input id="addinv-input" placeholder="הוסף למלאי, למשל: ביצים, חלב" aria-label="הוספה למלאי"><button class="primary" type="submit">הוסף</button></form>'+
+    Object.keys(LOCATIONS).filter(function(k){return groups[k];}).map(function(k){
+      return '<section class="card"><h2>'+LOCATIONS[k]+'</h2><ul class="clean">'+
+      groups[k].map(function(i){
+        return '<li><span class="grow'+(i.inStock?"":" done")+'"><b>'+esc(i.name)+'</b>'+
+        (i.quantity!=null?' <span class="meta">'+esc(i.quantity)+" "+esc(i.unit||"")+'</span>':'')+'</span>'+
+        '<button class="small" data-act="inv-toggle" data-id="'+i.id+'">'+(i.inStock?"נגמר":"חזר")+'</button>'+
+        '<button class="small ghost" data-act="inv-del" data-id="'+i.id+'" aria-label="מחק '+esc(i.name)+'">מחק</button></li>';
+      }).join("")+'</ul></section>';
+    }).join("")+
+    '<p class="small-text">סימון "נגמר" גובר מיד בכל המסכים. דג דניס רשום בלי כמות וסוג, לכן במצב סופר אשאל שלם או פילה וכמה יש.</p>';
+  }
+  if(ui.mineTab==="shopping"){
+    return head+
+    '<form class="askbar" id="addshop"><input id="addshop-input" placeholder="הוסף לקניות..." aria-label="הוספה לקניות"><button class="primary" type="submit">הוסף</button></form>'+
+    '<section class="card"><ul class="clean">'+
+    (state.shopping.length? state.shopping.map(function(s){
+      return '<li><button class="small" data-act="shop-toggle" data-id="'+s.id+'" aria-label="סמן כנקנה">'+(s.checked?"✓":"○")+'</button>'+
+      '<span class="grow'+(s.checked?" done":"")+'">'+esc(s.name)+(s.recipeTitle?' <span class="meta">('+esc(s.recipeTitle)+')</span>':'')+'</span>'+
+      (s.checked?'<button class="small" data-act="shop-return" data-id="'+s.id+'">החזר למלאי</button>':'')+
+      '<button class="small ghost" data-act="shop-del" data-id="'+s.id+'">מחק</button></li>';
+    }).join("") : '<li>רשימת הקניות ריקה.</li>')+
+    '</ul><div class="row"><button data-act="shop-clear">מחק את מה שנקנה</button></div></section>';
+  }
+  if(ui.mineTab==="favorites"){
+    var favs=state.favorites.map(function(f){return recipe(f.recipeId||f.id);}).filter(Boolean);
+    return head+(favs.length? '<div class="grid">'+favs.map(function(r){
+      return '<button class="recipe-card" data-act="open" data-id="'+r.id+'"><img src="'+imgSrc(r)+'" alt="'+esc(r.title)+'"><div class="pad"><h3>'+esc(r.title)+' ♥</h3><div class="meta">'+r.minutes+' דקות · '+kosherLabel(r.kosherType)+'</div></div></button>';
+    }).join("")+'</div>' : '<div class="card">עוד אין מועדפים. פתח מתכון ולחץ "למועדפים".</div>');
+  }
+  if(ui.mineTab==="store"){
+    return head+'<section class="card"><h2>לקנות בחנות התבלינים</h2><ul class="clean">'+
+    state.store.map(function(s){
+      return '<li><span class="grow"><b>'+esc(s.name)+'</b><br><span class="small-text">ל-'+s.count+' מתכונים: '+esc((s.recipes||[]).slice(0,3).join(", "))+'</span></span>'+
+      '<button class="small" data-act="store-bought" data-name="'+esc(s.name)+'">נקנה</button></li>';
+    }).join("")+'</ul></section>';
+  }
+  return head+
+  '<section class="card"><h2>ההעדפות שלי</h2><p style="line-height:1.7;margin:8px 0">'+
+  'כשר בלבד, בלי שרימפס ופירות ים. אוהב גריל, פיקנטי, דגים ועוף צלויים, סטייקים, תאילנדי חריף קצת, אורז מתובל, פסטה וסלטים עשירים עם לימון.<br>'+
+  'לא להכניס: חרדל, מיונז, שמנת, בצל מוקרם, קישואים, חצילים מבושלים, כרוב מבושל. שום רק מעט ותמיד כאופציה.<br>'+
+  'מכשיר: Ninja AG653IS עם Smart Cook ומדחום. אין רוטב דגים, ליים, צ\'ילי מתוק או סרירצ\'ה - מציעים תחליף מהמאגר.</p></section>'+
+  '<section class="card"><h2>כלים וכשרות</h2><ul class="clean">'+
+    state.equipment.map(function(e,i){
+      return '<li><span class="grow"><b>'+esc(e.name)+'</b> <span class="meta">'+esc(e.kind)+'</span></span>'+
+      '<select data-equip="'+i+'" aria-label="ייעוד '+esc(e.name)+'" style="width:auto;min-height:48px">'+
+      [["unknown","לא הוגדר"],["meaty","בשרי"],["dairy","חלבי"],["pareve","פרווה"]].map(function(o){
+        return '<option value="'+o[0]+'"'+(e.kosherUse===o[0]?" selected":"")+'>'+o[1]+'</option>';
+      }).join("")+'</select></li>';
+    }).join("")+'</ul></section>'+
+  '<section class="card"><h2>גיבוי</h2><p class="small-text">הנתונים נשמרים במכשיר הזה. כדאי להוריד גיבוי מדי פעם.</p>'+
+  '<div class="row"><button data-act="export">הורד גיבוי</button>'+
+  '<label class="ghost" style="display:inline-flex;align-items:center;min-height:52px;padding:10px 18px;border:2px solid var(--border);border-radius:14px;font-weight:700;cursor:pointer">ייבא גיבוי<input type="file" id="importfile" accept="application/json" class="hidden"></label>'+
+  '<button class="ghost" data-act="reset">חזרה לנתוני ההתחלה</button></div>'+
+  '<p class="small-text" id="backup-note"></p></section>'+
+  '<section class="card"><h2>התקנה באייפון</h2><p style="line-height:1.7;margin:8px 0">'+
+  '1. פתח את הקישור בספארי באייפון.<br>2. לחץ על כפתור השיתוף.<br>3. בחר "הוסף למסך הבית".<br>4. לחץ "הוסף".<br>'+
+  'האייקון יפתח את המטבח ישירות, בלי התחברות.</p></section>'+
+  '<section class="card"><h2>עזרה</h2><p style="line-height:1.7;margin:8px 0">'+
+  'בבית כתוב בשפה חופשית מה מתחשק לך. אפשר לתקן בכל רגע: "בלי שום ותוסיף גבינה", "אחת עדינה ואחת חריפה", ובאמצע בישול: "הרוטב סמיך מדי".<br>'+
+  'שינוי למנה הנוכחית לא משנה את הפרופיל, וחיפוש לא משנה מלאי או קניות.</p></section>';
+}
+
+/* ===== פעולות ===== */
+function startCook(id){
+  var r=recipe(id); if(!r) return;
+  ui.currentId=id;
+  var serv=ui.servings||r.servings;
+  state.cookSession={recipeId:id,stepIndex:0,servings:serv,heat:r.heatLevel};
+  ui.cookAsk=""; stopTimer(); ui.timer.left=0;
+  save(); ui.view="cook"; ui.recipeId=id; window.scrollTo(0,0); render();
+}
+function stopTimer(){
+  if(ui.timer.handle) clearInterval(ui.timer.handle);
+  ui.timer.handle=null; ui.timer.running=false;
+}
+function tickTimer(){
+  if(ui.timer.left>0){ ui.timer.left--; var el=document.getElementById("timer"); if(el) el.textContent=fmtTimer(ui.timer.left); }
+  if(ui.timer.left<=0){
+    stopTimer();
+    var el2=document.getElementById("timer"); if(el2) el2.textContent="00:00";
+    try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+    ui.cookAsk="הטיימר סיים. בדוק את המנה ועבור לשלב הבא כשהיא מוכנה.";
+    render();
+  }
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]"); if(!b) return;
+  var act=b.dataset.act, id=parseInt(b.dataset.id,10);
+  if(act==="open"){ var r=recipe(id); ui.currentId=id; if(!ui.servings) ui.servings=r?r.servings:null; ui.view="detail"; ui.recipeId=id; window.scrollTo(0,0); render(); }
+  else if(act==="cook"){ startCook(id); }
+  else if(act==="another"){
+    var cur=ui.currentId;
+    var res=recommend("הצעה אחרת",cur);
+    var pool=state.recipes.filter(function(x){return x.id!==cur;});
+    var pick=pool[Math.floor(Math.random()*pool.length)];
+    ui.currentId=pick.id; ui.mods=[]; ui.servings=pick.servings;
+    botSay("הנה הצעה אחרת:"+recCardHtml(pick)); render();
+  }
+  else if(act==="quick"){ handleChat(b.dataset.q); }
+  else if(act==="mode-home"){ ui.mode="home"; userSay("מה יש בבית"); botSay("כתוב לי מה יש בבית, בפסיקים. למשל: פרגיות, לימונים, תפוחי אדמה."); render(); focusAsk(); }
+  else if(act==="mode-super"){ ui.mode="supermarket"; userSay("אני בסופר"); botSay("מה אתה רוצה להכין, ולכמה סועדים? למשל: דניס בצ'רמולה ל-2. אשווה למלאי ואגיד מה לקנות."); render(); focusAsk(); }
+  else if(act==="surprise"){ handleChat("הפתע אותי"); }
+  else if(act==="continue"){
+    if(state.cookSession){ ui.view="cook"; ui.recipeId=state.cookSession.recipeId; ui.currentId=ui.recipeId; ui.servings=state.cookSession.servings; window.scrollTo(0,0); render(); }
+  }
+  else if(act==="go-recipes"){ setView("recipes"); }
+  else if(act==="go-mine"){ ui.mineTab="inventory"; setView("mine"); }
+  else if(act==="cat"){ ui.category=b.dataset.c; render(); }
+  else if(act==="serv"){ ui.servings=Math.max(1,(ui.servings||recipe(ui.recipeId).servings)+parseInt(b.dataset.d,10)); render(); }
+  else if(act==="fav"){ toggleFav(id); }
+  else if(act==="add-missing"){ addMissingToShopping(); }
+  else if(act==="add-missing-detail"){
+    var added=0;
+    ui.lastMissing.forEach(function(item){
+      if(!state.shopping.some(function(s){return s.name===item.name;})){ state.shopping.push({id:Date.now()+added,name:item.name,recipeTitle:item.recipeTitle,checked:false}); added++; }
+    });
+    save(); b.textContent=added? "נוסף לקניות ✓" : "כבר בקניות";
+  }
+  else if(act==="step"){
+    var r2=recipe(ui.recipeId);
+    state.cookSession.stepIndex=Math.max(0,Math.min(r2.steps.length-1,(state.cookSession.stepIndex||0)+parseInt(b.dataset.d,10)));
+    ui.cookAsk=""; stopTimer(); ui.timer.left=0; save(); render();
+  }
+  else if(act==="finish"){
+    var title=recipe(ui.recipeId).title;
+    state.cookSession=null; save(); stopTimer();
+    ui.view="home"; ui.mode="chat";
+    botSay("בתיאבון אבי! סיימת את "+esc(title)+". איך יצא? אפשר לכתוב לי, או לסמן מועדף במתכון.");
+    window.scrollTo(0,0); render();
+  }
+  else if(act==="timer-set"){ stopTimer(); ui.timer.left=parseInt(b.dataset.m,10)*60; ui.timer.total=ui.timer.left; render(); }
+  else if(act==="timer-toggle"){
+    if(ui.timer.running){ stopTimer(); render(); }
+    else if(ui.timer.left>0){ ui.timer.running=true; ui.timer.handle=setInterval(tickTimer,1000); render(); }
+  }
+  else if(act==="timer-reset"){ stopTimer(); ui.timer.left=0; render(); }
+  else if(act==="feedback"){
+    state.feedback.push({recipeId:ui.recipeId,value:b.dataset.v,at:new Date().toISOString()}); save();
+    var n=document.getElementById("feedback-note"); if(n) n.textContent="נשמר: "+b.dataset.v+". תודה אבי.";
+  }
+  else if(act==="mine-tab"){ ui.mineTab=b.dataset.t; render(); }
+  else if(act==="inv-toggle"){
+    var inv=state.inventory.find(function(i){return i.id===id;});
+    if(inv){ inv.inStock=!inv.inStock; save(); render(); }
+  }
+  else if(act==="inv-del"){ state.inventory=state.inventory.filter(function(i){return i.id!==id;}); save(); render(); }
+  else if(act==="shop-toggle"){
+    var s=state.shopping.find(function(x){return x.id===id;});
+    if(s){ s.checked=!s.checked; save(); render(); }
+  }
+  else if(act==="shop-del"){ state.shopping=state.shopping.filter(function(x){return x.id!==id;}); save(); render(); }
+  else if(act==="shop-clear"){ state.shopping=state.shopping.filter(function(x){return !x.checked;}); save(); render(); }
+  else if(act==="shop-return"){
+    var s2=state.shopping.find(function(x){return x.id===id;});
+    if(s2){
+      var clean=s2.name.split(" - ")[0].trim();
+      var ex=invByName(clean);
+      if(ex) ex.inStock=true;
+      else state.inventory.push({id:Date.now(),name:clean,location:"pantry",inStock:true,quantity:null,unit:null});
+      state.shopping=state.shopping.filter(function(x){return x.id!==id;});
+      save(); render();
+    }
+  }
+  else if(act==="store-bought"){
+    var name=b.dataset.name;
+    if(!invByName(name)) state.inventory.push({id:Date.now(),name:name,location:"spices",inStock:true,quantity:null,unit:null});
+    state.store=state.store.filter(function(x){return x.name!==name;});
+    save(); render();
+  }
+  else if(act==="export"){
+    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download="המטבח-של-אבי-גיבוי.json"; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  }
+  else if(act==="reset"){
+    if(b.dataset.armed){ state=clone(SEED); save(); ui.chat=[]; ui.currentId=null; ui.mods=[]; render(); }
+    else { b.dataset.armed="1"; b.textContent="לחץ שוב לאישור איפוס"; }
+  }
+});
+function focusAsk(){ var i=document.getElementById("askinput"); if(i) i.focus(); }
+document.addEventListener("submit",function(e){
+  e.preventDefault();
+  if(e.target.id==="askform"){
+    var v=document.getElementById("askinput").value;
+    handleChat(v);
+  } else if(e.target.id==="cookform"){
+    var q=document.getElementById("cookinput").value.trim(); if(!q) return;
+    var rescue=correctionReply(q);
+    if(rescue) ui.cookAsk=rescue;
+    else if(/בלי שום/.test(q)){ ui.mods.push("בלי שום"); ui.cookAsk="הורדתי שום מהמנה הזו. ממשיכים מהשלב הנוכחי, בלי לחזור אחורה."; }
+    else if(/גבינה/.test(q)){
+      var r=recipe(ui.recipeId);
+      if(r&&r.kosherType==="meaty") ui.cookAsk="זו מנה בשרית, בלי גבינה. לימון ופלפל שחור מעל במקום.";
+      else { ui.mods.push("גבינה 30 גרם לסועד בהגשה"); ui.cookAsk="גבינה מגוררת 30 גרם לסועד, רק בהגשה. המנה חלבית עכשיו."; }
+    }
+    else if(/עדינה.*חריפה|חריפה.*עדינה/.test(q)){ ui.mods.push("חצי עדין חצי חריף"); ui.cookAsk="מחלקים עכשיו לשניים לפני החריף: חלק עדין, ולשני כל הצ'ילי."; }
+    else ui.cookAsk="הבנתי. ממשיכים מהשלב הנוכחי. אם הרוטב סמיך מדי, מי בישול חמים בהדרגה. אם דליל, דקה-שתיים בלי מכסה.";
+    render();
+  } else if(e.target.id==="addinv"){
+    var v2=document.getElementById("addinv-input").value;
+    v2.split(/[,،\n]+/).map(function(s){return s.trim();}).filter(Boolean).forEach(function(name){
+      var ex=invByName(name);
+      if(ex) ex.inStock=true;
+      else state.inventory.push({id:Date.now()+Math.random(),name:name,location:"pantry",inStock:true,quantity:null,unit:null});
+    });
+    save(); render();
+  } else if(e.target.id==="addshop"){
+    var v3=document.getElementById("addshop-input").value.trim();
+    if(v3 && !state.shopping.some(function(s){return s.name===v3;}))
+      state.shopping.push({id:Date.now(),name:v3,recipeTitle:null,checked:false});
+    save(); render();
+  }
+});
+document.addEventListener("input",function(e){
+  if(e.target.id==="search"){ ui.search=e.target.value.trim(); render(true); }
+});
+document.addEventListener("change",function(e){
+  if(e.target.dataset && e.target.dataset.equip!=null){
+    state.equipment[parseInt(e.target.dataset.equip,10)].kosherUse=e.target.value; save();
+  }
+  if(e.target.id==="importfile" && e.target.files && e.target.files[0]){
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var data=JSON.parse(reader.result);
+        if(data.recipes && data.inventory){ state=data; save(); ui.chat=[]; render(); }
+      }catch(err){
+        var n=document.getElementById("backup-note"); if(n) n.textContent="הקובץ לא נקרא. בחר קובץ גיבוי של המטבח.";
+      }
+    };
+    reader.readAsText(e.target.files[0]);
+  }
+});
+document.addEventListener("click",function(e){
+  if(e.target.id!=="micbtn") return;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ botSay("הכתבה קולית לא נתמכת בדפדפן הזה. באייפון לחץ על המיקרופון במקלדת והכתב לתוך התיבה."); render(); return; }
+  var rec=new SR(); rec.lang="he-IL"; rec.interimResults=false;
+  rec.onresult=function(ev){
+    var text=ev.results[0][0].transcript;
+    var input=document.getElementById("askinput"); if(input) input.value=text;
+    handleChat(text);
+  };
+  rec.onerror=function(){ botSay("לא שמעתי טוב. נסה שוב, או הכתב במיקרופון של המקלדת."); render(); };
+  rec.start();
+});
+function render(keepSearchFocus){
+  navState();
+  if(ui.view==="home") app.innerHTML=homeHtml();
+  else if(ui.view==="recipes") app.innerHTML=recipesHtml();
+  else if(ui.view==="mine") app.innerHTML=mineHtml();
+  else if(ui.view==="detail") app.innerHTML=detailHtml(recipe(ui.recipeId));
+  else if(ui.view==="cook") app.innerHTML=cookHtml(recipe(ui.recipeId));
+  var msgs=document.getElementById("messages");
+  if(msgs) msgs.scrollTop=msgs.scrollHeight;
+  if(keepSearchFocus){
+    var s=document.getElementById("search");
+    if(s){ s.focus(); s.setSelectionRange(s.value.length,s.value.length); }
+  }
+}
+render();
+
+</script>
+</body>
+</html>
