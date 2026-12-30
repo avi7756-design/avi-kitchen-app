@@ -1,6 +1,6 @@
-/* המטבח של אבי 4.7.5 | אופליין בסופר ועדכון בלחיצה אחת */
+/* המטבח של אבי 4.8.0 | אופליין בסופר ועדכון בלחיצה אחת */
 'use strict';
-var CACHE = 'avi-kitchen-4.7.5';
+var CACHE = 'avi-kitchen-4.8.0';
 var CORE = ['./', './index.html'];
 self.addEventListener('install', function (event) {
   event.waitUntil(
